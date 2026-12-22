@@ -3,280 +3,378 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ShopKart - Online Shopping</title>
-  <meta name="theme-color" content="#2874f0" />
+  <title>ZippGo - Bike, Auto & Cab</title>
+  <meta name="theme-color" content="#f9c935" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --primary: #2874f0;
-      --primary-dark: #1c5cc4;
-      --accent: #fb641b;
-      --yellow: #ffe500;
-      --green: #388e3c;
-      --bg: #f1f3f6;
+      --yellow: #f9c935;
+      --yellow-dark: #e5b31a;
+      --black: #181818;
+      --green: #16a34a;
+      --red: #dc2626;
+      --bg: #f4f5f7;
       --card: #ffffff;
-      --text: #212121;
-      --muted: #878787;
-      --border: #e0e0e0;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 68px;
+      padding-bottom: 64px;
       overflow-x: hidden;
     }
-    /* Header */
-    .header {
-      background: var(--primary);
+
+    /* Top Bar */
+    .topbar {
+      background: var(--black);
       color: #fff;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    }
-    .header-top {
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px 6px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
     }
     .brand {
       display: flex;
-      flex-direction: column;
-      line-height: 1;
-      cursor: pointer;
+      align-items: center;
+      gap: 8px;
     }
-    .brand-title {
-      font-size: 20px;
-      font-weight: 800;
-      font-style: italic;
+    .brand-logo {
+      background: var(--yellow);
+      color: var(--black);
+      font-weight: 900;
+      font-size: 16px;
+      padding: 4px 8px;
+      border-radius: 6px;
       letter-spacing: -0.5px;
     }
-    .brand-sub {
-      font-size: 10px;
-      font-style: italic;
-      color: #f0f0f0;
-      margin-top: 2px;
+    .brand-tag {
+      font-size: 11px;
+      color: #d1d5db;
     }
-    .brand-sub span { color: var(--yellow); font-weight: 700; }
-    .header-actions { display: flex; align-items: center; gap: 16px; }
-    .icon-btn {
-      background: none;
+    .mode-switch {
+      display: flex;
+      background: #2b2b2b;
+      border-radius: 20px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-pill {
       border: none;
-      color: #fff;
-      font-size: 19px;
-      position: relative;
-      cursor: pointer;
-      padding: 4px;
-    }
-    .badge {
-      position: absolute;
-      top: -4px;
-      right: -6px;
-      background: #ff6161;
-      color: #fff;
-      font-size: 10px;
+      background: transparent;
+      color: #d1d5db;
+      font-size: 12px;
       font-weight: 700;
-      border-radius: 10px;
-      padding: 1px 5px;
-      border: 1px solid var(--primary);
+      padding: 5px 11px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: 0.2s;
     }
-    .search-wrap { padding: 4px 12px 10px; }
-    .search-box {
-      background: #fff;
-      border-radius: 6px;
+    .mode-pill.active {
+      background: var(--yellow);
+      color: var(--black);
+    }
+
+    /* Map Container */
+    .map-wrap {
+      position: relative;
+      height: 240px;
+      width: 100%;
+      background: #e5e7eb;
+    }
+    #map {
+      height: 100%;
+      width: 100%;
+      z-index: 1;
+    }
+    .map-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 500;
+      background: rgba(24,24,24,0.88);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 20px;
       display: flex;
       align-items: center;
-      padding: 8px 12px;
-      gap: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      gap: 6px;
     }
-    .search-box i { color: var(--primary); font-size: 15px; }
-    .search-box input {
+    .gps-btn {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      z-index: 500;
+      background: #fff;
       border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+      color: var(--black);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* Main Sheet */
+    .container {
+      padding: 12px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Inputs */
+    .loc-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+    .dot-green { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .dot-red { width: 10px; height: 10px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+    .input-row input, .input-row select {
+      border: none;
+      background: transparent;
       outline: none;
       width: 100%;
       font-size: 14px;
       color: var(--text);
     }
 
-    /* Categories */
-    .categories {
-      background: #fff;
+    /* Quick Places */
+    .chips {
       display: flex;
+      gap: 8px;
       overflow-x: auto;
-      padding: 10px 8px;
-      gap: 12px;
-      border-bottom: 1px solid var(--border);
+      margin-top: 8px;
+      padding-bottom: 2px;
       scrollbar-width: none;
     }
-    .categories::-webkit-scrollbar { display: none; }
-    .cat-item {
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Vehicle Options */
+    .vehicle-list {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      min-width: 64px;
-      cursor: pointer;
-      text-align: center;
+      gap: 8px;
+      margin-top: 6px;
     }
-    .cat-item.active .cat-icon {
-      background: #e3eeff;
-      border: 2px solid var(--primary);
-      color: var(--primary);
-    }
-    .cat-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #f5f7fa;
+    .veh-item {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      color: #444;
-      margin-bottom: 4px;
-      transition: 0.2s;
-    }
-    .cat-name { font-size: 11px; font-weight: 500; color: #333; white-space: nowrap; }
-
-    /* Banner */
-    .banner-wrap {
-      padding: 8px;
-      background: #fff;
-      margin-bottom: 8px;
-    }
-    .banner {
-      background: linear-gradient(135deg, #2874f0 0%, #0d47a1 100%);
-      border-radius: 8px;
-      color: #fff;
-      padding: 18px 16px;
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      overflow: hidden;
-      position: relative;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
     }
-    .banner-text h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
-    .banner-text p { font-size: 12px; opacity: 0.92; margin-bottom: 10px; }
-    .banner-btn {
-      background: var(--yellow);
-      color: #111;
-      border: none;
-      padding: 6px 14px;
-      border-radius: 4px;
+    .veh-item.selected {
+      border-color: var(--black);
+      background: #fffbeb;
+    }
+    .veh-left { display: flex; align-items: center; gap: 12px; }
+    .veh-emoji { font-size: 28px; }
+    .veh-name { font-size: 14px; font-weight: 700; }
+    .veh-meta { font-size: 11px; color: var(--muted); }
+    .veh-price { font-size: 16px; font-weight: 800; text-align: right; }
+    .veh-eta { font-size: 10px; color: var(--green); font-weight: 600; }
+
+    /* Payment Row */
+    .pay-row {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .pay-opt {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-    }
-    .banner-emoji { font-size: 54px; line-height: 1; }
-
-    /* Section Header */
-    .section-card {
       background: #fff;
-      margin-bottom: 8px;
-      padding: 12px;
     }
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
+    .pay-opt.active {
+      border-color: var(--black);
+      background: var(--black);
+      color: var(--yellow);
     }
-    .section-title { font-size: 16px; font-weight: 700; }
-    .section-sub { font-size: 12px; color: var(--primary); font-weight: 600; cursor: pointer; }
 
-    /* Product Grid */
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    @media (min-width: 768px) {
-      .product-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    .product-card {
-      background: #fff;
-      border: 1px solid #ececec;
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      cursor: pointer;
-      transition: transform 0.15s;
-    }
-    .product-card:active { transform: scale(0.98); }
-    .wish-btn {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(255,255,255,0.92);
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      background: var(--yellow);
+      color: var(--black);
       border: none;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #bdbdbd;
-      font-size: 14px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 800;
       cursor: pointer;
-      z-index: 2;
+      box-shadow: 0 2px 6px rgba(249,201,53,0.4);
     }
-    .wish-btn.active { color: #ff4343; }
-    .prod-img {
-      height: 140px;
-      background: #f9fafc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 54px;
-      padding: 10px;
+    .btn-dark {
+      width: 100%;
+      background: var(--black);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .prod-info { padding: 8px 10px 10px; flex: 1; display: flex; flex-direction: column; }
-    .prod-brand { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-    .prod-title {
-      font-size: 13px;
-      font-weight: 500;
-      margin: 2px 0 4px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      line-height: 1.3;
-    }
-    .prod-rating {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
+    .btn-green {
+      width: 100%;
       background: var(--green);
       color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 5px;
-      border-radius: 3px;
-      width: fit-content;
-      margin-bottom: 5px;
-    }
-    .price-row { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
-    .price-now { font-size: 15px; font-weight: 700; color: var(--text); }
-    .price-old { font-size: 11px; color: var(--muted); text-decoration: line-through; }
-    .price-off { font-size: 11px; color: var(--green); font-weight: 700; }
-    .add-btn {
-      margin-top: auto;
-      width: 100%;
-      background: var(--primary);
-      color: #fff;
       border: none;
-      border-radius: 4px;
-      padding: 7px 0;
-      font-size: 12px;
-      font-weight: 600;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
     }
+    .btn-red {
+      width: 100%;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Active Ride Banner */
+    .ride-status-box {
+      background: #181818;
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .otp-badge {
+      background: var(--yellow);
+      color: var(--black);
+      font-weight: 900;
+      font-size: 16px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 2px;
+    }
+
+    /* Captain Dashboard */
+    .duty-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      background: #1f2937;
+      color: #fff;
+    }
+    .duty-bar.online {
+      background: var(--green);
+    }
+    .toggle-btn {
+      background: #fff;
+      color: var(--black);
+      border: none;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-val { font-size: 17px; font-weight: 800; color: var(--black); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Form */
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #374151; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* History List */
+    .hist-item {
+      border-bottom: 1px solid #f0f0f0;
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .hist-item:last-child { border-bottom: none; }
 
     /* Bottom Nav */
     .bottom-nav {
@@ -290,163 +388,27 @@
       display: flex;
       justify-content: space-around;
       align-items: center;
-      z-index: 99;
+      z-index: 900;
     }
-    .nav-item {
+    .nav-btn {
+      background: none;
+      border: none;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      color: #555;
-      font-size: 10px;
       gap: 3px;
-      background: none;
-      border: none;
+      font-size: 10px;
+      color: var(--muted);
       cursor: pointer;
       flex: 1;
       height: 100%;
-    }
-    .nav-item i { font-size: 18px; }
-    .nav-item.active { color: var(--primary); font-weight: 700; }
-
-    /* Modals */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      z-index: 200;
-      display: none;
-      align-items: flex-end;
       justify-content: center;
     }
-    .modal-overlay.open { display: flex; }
-    .modal-sheet {
-      background: #fff;
-      width: 100%;
-      max-width: 520px;
-      max-height: 90vh;
-      border-radius: 14px 14px 0 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      animation: slideUp 0.2s ease-out;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-    .modal-head {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 16px;
-    }
-    .close-btn {
-      background: none;
-      border: none;
-      font-size: 20px;
-      color: #555;
-      cursor: pointer;
-    }
-    .modal-body {
-      padding: 14px 16px;
-      overflow-y: auto;
-      flex: 1;
-    }
-    .modal-foot {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      background: #fff;
-      display: flex;
-      gap: 10px;
-    }
-    .btn-orange {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      padding: 12px;
-      font-weight: 700;
-      font-size: 14px;
-      flex: 1;
-      cursor: pointer;
-    }
-    .btn-blue {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      padding: 12px;
-      font-weight: 700;
-      font-size: 14px;
-      flex: 1;
-      cursor: pointer;
-    }
+    .nav-btn i { font-size: 18px; }
+    .nav-btn.active { color: var(--black); font-weight: 800; }
 
-    /* Cart items */
-    .cart-item {
-      display: flex;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid #f0f0f0;
-    }
-    .cart-emoji {
-      width: 60px;
-      height: 60px;
-      background: #f5f7fa;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-    }
-    .cart-details { flex: 1; }
-    .qty-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-    .qty-btn {
-      width: 26px;
-      height: 26px;
-      border: 1px solid var(--border);
-      background: #fff;
-      border-radius: 4px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .summary-box {
-      background: #f8f9fa;
-      border-radius: 8px;
-      padding: 12px;
-      margin-top: 12px;
-      font-size: 13px;
-    }
-    .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
-    .summary-total {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 700;
-      font-size: 15px;
-      border-top: 1px dashed #ccc;
-      padding-top: 8px;
-      margin-top: 6px;
-    }
-    .form-group { margin-bottom: 10px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #444; }
-    .form-group input, .form-group textarea {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 13px;
-      outline: none;
-    }
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-    }
-    .empty-state i { font-size: 42px; margin-bottom: 10px; color: #ccc; }
+    /* Views */
+    .hidden { display: none !important; }
 
     /* Toast */
     .toast {
@@ -454,449 +416,611 @@
       bottom: 72px;
       left: 50%;
       transform: translateX(-50%);
-      background: #212121;
+      background: #181818;
       color: #fff;
       padding: 9px 16px;
       border-radius: 20px;
       font-size: 13px;
-      z-index: 300;
+      z-index: 2000;
       display: none;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
     .toast.show { display: block; }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="header">
-    <div class="header-top">
-      <div class="brand" onclick="selectCategory('All')">
-        <span class="brand-title">ShopKart</span>
-        <span class="brand-sub">Explore <span>Plus ✦</span></span>
-      </div>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="openWishlist()" title="Wishlist">
-          <i class="fa-regular fa-heart"></i>
-          <span class="badge" id="wishBadge" style="display:none;">0</span>
-        </button>
-        <button class="icon-btn" onclick="openCart()" title="Cart">
-          <i class="fa-solid fa-cart-shopping"></i>
-          <span class="badge" id="cartBadge" style="display:none;">0</span>
-        </button>
-      </div>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">ZippGo</span>
+      <span class="brand-tag" id="modeTag">Customer</span>
     </div>
-    <div class="search-wrap">
-      <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="searchInput" placeholder="Search for Products, Brands and More" oninput="renderProducts()" />
-      </div>
+    <div class="mode-switch">
+      <button class="mode-pill active" id="pillCustomer" onclick="setAppMode('customer')">Ride</button>
+      <button class="mode-pill" id="pillCaptain" onclick="setAppMode('captain')">Captain</button>
     </div>
   </header>
 
-  <!-- Categories -->
-  <div class="categories" id="categoryBar"></div>
-
-  <!-- Banner -->
-  <div class="banner-wrap">
-    <div class="banner">
-      <div class="banner-text">
-        <h2>Big Saving Days!</h2>
-        <p>Up to 70% Off on Electronics, Mobiles & Fashion</p>
-        <button class="banner-btn" onclick="selectCategory('Electronics')">Shop Now</button>
-      </div>
-      <div class="banner-emoji">🛍️</div>
+  <!-- Interactive Live Map -->
+  <div class="map-wrap">
+    <div class="map-badge">
+      <i class="fa-solid fa-location-dot" style="color:var(--yellow);"></i>
+      <span id="mapStatus">Live Map • Tap map to set Drop</span>
     </div>
+    <div id="map"></div>
+    <button class="gps-btn" onclick="locateMe()" title="My Location">
+      <i class="fa-solid fa-crosshairs"></i>
+    </button>
   </div>
 
-  <!-- Products Section -->
-  <section class="section-card">
-    <div class="section-head">
-      <span class="section-title" id="sectionTitle">Deals of the Day</span>
-      <span class="section-sub" onclick="selectCategory('All')">View All</span>
+  <!-- ================= CUSTOMER MODE ================= -->
+  <main class="container" id="customerView">
+
+    <!-- Active Ride Tracking Card -->
+    <div class="ride-status-box hidden" id="custActiveRide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div>
+          <div style="font-size:12px;color:var(--yellow);font-weight:700;" id="custRideState">SEARCHING CAPTAIN...</div>
+          <div style="font-size:15px;font-weight:800;margin-top:2px;" id="custRideRoute">Pickup → Drop</div>
+        </div>
+        <span class="otp-badge" id="custRideOtp">4821</span>
+      </div>
+      <div style="font-size:12px;color:#d1d5db;margin-bottom:10px;" id="custCaptainInfo">
+        Nearby captains are being notified. Switch to <b>Captain</b> mode at the top to accept this ride!
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-red" onclick="cancelActiveRide()">Cancel Ride</button>
+      </div>
     </div>
-    <div class="product-grid" id="productGrid"></div>
-  </section>
+
+    <!-- Booking Card -->
+    <div class="card" id="bookingCard">
+      <div class="card-title">
+        <span>Where are you going?</span>
+        <span style="font-size:12px;color:var(--green);" id="distLabel">~4.2 km</span>
+      </div>
+      <div class="loc-inputs">
+        <div class="input-row">
+          <span class="dot-green"></span>
+          <input type="text" id="pickupInput" value="Dadri Bus Stand, Greater Noida" placeholder="Pickup location" />
+        </div>
+        <div class="input-row">
+          <span class="dot-red"></span>
+          <input type="text" id="dropInput" value="Knowledge Park V, Greater Noida" placeholder="Enter drop location" oninput="recalcFare()" />
+        </div>
+      </div>
+
+      <div class="chips">
+        <span class="chip" onclick="setQuickDrop('Pari Chowk Metro', 8.5)">🚇 Pari Chowk (8.5 km)</span>
+        <span class="chip" onclick="setQuickDrop('Knowledge Park V', 5.2)">🏢 Knowledge Park V (5.2 km)</span>
+        <span class="chip" onclick="setQuickDrop('Noida Sector 62', 14.0)">🏙️ Noida Sec 62 (14 km)</span>
+        <span class="chip" onclick="setQuickDrop('Dadri Railway Station', 3.0)">🚆 Railway Station (3 km)</span>
+      </div>
+    </div>
+
+    <!-- Vehicle Selection -->
+    <div class="card" id="vehicleCard">
+      <div class="card-title">Choose your ride</div>
+      <div class="vehicle-list" id="vehicleList"></div>
+
+      <div class="pay-row">
+        <div class="pay-opt active" id="payUPI" onclick="selectPay('UPI')"><i class="fa-solid fa-qrcode"></i> UPI</div>
+        <div class="pay-opt" id="payCash" onclick="selectPay('Cash')"><i class="fa-solid fa-money-bill-wave"></i> Cash</div>
+        <div class="pay-opt" id="payWallet" onclick="selectPay('Wallet')"><i class="fa-solid fa-wallet"></i> Wallet</div>
+      </div>
+
+      <button class="btn-primary" onclick="bookRide()">Book ZippGo Ride</button>
+    </div>
+
+    <!-- Customer Ride History -->
+    <div class="card hidden" id="custHistoryCard">
+      <div class="card-title">Your Recent Rides</div>
+      <div id="custHistoryList"></div>
+    </div>
+  </main>
+
+  <!-- ================= CAPTAIN (RIDER) MODE ================= -->
+  <main class="container hidden" id="captainView">
+
+    <!-- Captain Registration Form -->
+    <div class="card" id="captainRegCard">
+      <div class="card-title">
+        <span>Become a ZippGo Captain 🏍️</span>
+        <span style="font-size:11px;color:var(--green);">Zero Joining Fee</span>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+        Apni Bike, Auto ya Cab register karein aur daily rides poori karke seedha paisa kamayein.
+      </p>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="capName" placeholder="e.g. Anshul Kumar" />
+      </div>
+      <div class="form-group">
+        <label>Mobile Number</label>
+        <input type="tel" id="capPhone" placeholder="10-digit mobile number" />
+      </div>
+      <div class="form-group">
+        <label>Vehicle Type</label>
+        <select id="capVehType">
+          <option value="Bike">🏍️ Bike Taxi</option>
+          <option value="Auto">🛺 Auto Rickshaw</option>
+          <option value="Cab">🚕 Mini Cab</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Vehicle Number (RC)</label>
+        <input type="text" id="capVehNo" placeholder="e.g. UP16 AB 1234" />
+      </div>
+      <div class="form-group">
+        <label>Driving License Number</label>
+        <input type="text" id="capDL" placeholder="e.g. UP1620230012345" />
+      </div>
+      <div class="form-group">
+        <label>UPI ID (For Payouts)</label>
+        <input type="text" id="capUPI" placeholder="e.g. name@upi" />
+      </div>
+      <button class="btn-primary" onclick="registerCaptain()">Complete Registration & Start Earning</button>
+    </div>
+
+    <!-- Captain Dashboard -->
+    <div id="captainDash" class="hidden">
+      <div class="duty-bar" id="dutyBar">
+        <div>
+          <div style="font-size:14px;font-weight:800;" id="capDisplayName">Captain</div>
+          <div style="font-size:11px;opacity:0.9;" id="dutyStatusText">You are Offline</div>
+        </div>
+        <button class="toggle-btn" id="dutyBtn" onclick="toggleDuty()">GO ONLINE</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statWallet">₹0</div>
+          <div class="stat-lbl">Wallet Balance</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statToday">₹0</div>
+          <div class="stat-lbl">Today's Earning</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statRides">0</div>
+          <div class="stat-lbl">Rides Done</div>
+        </div>
+      </div>
+
+      <!-- Incoming Ride Request Card -->
+      <div class="card hidden" id="incomingReqCard" style="border:2px solid var(--yellow);background:#fffbeb;">
+        <div class="card-title">
+          <span>🔔 New Ride Request!</span>
+          <span style="color:var(--green);font-weight:800;" id="reqFare">₹45</span>
+        </div>
+        <div style="font-size:13px;margin-bottom:6px;"><b>Pickup:</b> <span id="reqPickup"></span></div>
+        <div style="font-size:13px;margin-bottom:6px;"><b>Drop:</b> <span id="reqDrop"></span></div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="reqMeta">Bike • 5.2 km • UPI</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-red" style="flex:1;" onclick="rejectRide()">Reject</button>
+          <button class="btn-green" style="flex:2;" onclick="acceptRide()">Accept Ride</button>
+        </div>
+      </div>
+
+      <!-- Ongoing Ride Controls (Captain) -->
+      <div class="card hidden" id="capOngoingCard" style="border:2px solid var(--green);">
+        <div class="card-title">
+          <span>Active Ride</span>
+          <span style="color:var(--green);" id="capOngoingFare">₹45</span>
+        </div>
+        <div style="font-size:13px;margin-bottom:4px;"><b>Pickup:</b> <span id="capOnPickup"></span></div>
+        <div style="font-size:13px;margin-bottom:10px;"><b>Drop:</b> <span id="capOnDrop"></span></div>
+
+        <div id="otpVerifyBox">
+          <div class="form-group">
+            <label>Enter Customer 4-Digit OTP to Start Ride</label>
+            <input type="number" id="capOtpInput" placeholder="Enter OTP (check Customer mode)" />
+          </div>
+          <button class="btn-primary" onclick="verifyRideOtp()">Verify OTP & Start Ride</button>
+        </div>
+
+        <div id="completeRideBox" class="hidden">
+          <div style="background:#dcfce7;color:#166534;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-bottom:10px;">
+            ✅ Ride Started! Drive safely to the drop location.
+          </div>
+          <button class="btn-green" onclick="completeRide()">Complete Ride & Collect Fare</button>
+        </div>
+      </div>
+
+      <!-- Captain Actions -->
+      <div class="card">
+        <div class="card-title">Captain Actions & Payout</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn-dark" onclick="simulateRideRequest()">⚡ Generate Demo Ride Request</button>
+          <button class="btn-primary" onclick="withdrawWallet()">💸 Withdraw Earnings to UPI</button>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-top:8px;" id="capProfileSummary"></p>
+      </div>
+    </div>
+  </main>
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
-    <button class="nav-item active" onclick="selectCategory('All')">
-      <i class="fa-solid fa-house"></i>
-      <span>Home</span>
+    <button class="nav-btn active" id="navHome" onclick="navSwitch('home')">
+      <i class="fa-solid fa-motorcycle"></i>
+      <span>Book / Duty</span>
     </button>
-    <button class="nav-item" onclick="document.getElementById('searchInput').focus()">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <span>Search</span>
+    <button class="nav-btn" id="navHistory" onclick="navSwitch('history')">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      <span>My Rides</span>
     </button>
-    <button class="nav-item" onclick="openWishlist()">
-      <i class="fa-solid fa-heart"></i>
-      <span>Wishlist</span>
-    </button>
-    <button class="nav-item" onclick="openOrders()">
-      <i class="fa-solid fa-box"></i>
-      <span>Orders</span>
-    </button>
-    <button class="nav-item" onclick="openCart()">
-      <i class="fa-solid fa-cart-shopping"></i>
-      <span>Cart</span>
+    <button class="nav-btn" id="navCaptain" onclick="setAppMode('captain')">
+      <i class="fa-solid fa-id-card"></i>
+      <span>Captain</span>
     </button>
   </nav>
-
-  <!-- Product Detail Modal -->
-  <div class="modal-overlay" id="detailModal" onclick="if(event.target===this) closeModal('detailModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <span>Product Details</span>
-        <button class="close-btn" onclick="closeModal('detailModal')">&times;</button>
-      </div>
-      <div class="modal-body" id="detailBody"></div>
-      <div class="modal-foot" id="detailFoot"></div>
-    </div>
-  </div>
-
-  <!-- Cart Modal -->
-  <div class="modal-overlay" id="cartModal" onclick="if(event.target===this) closeModal('cartModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <span>My Cart</span>
-        <button class="close-btn" onclick="closeModal('cartModal')">&times;</button>
-      </div>
-      <div class="modal-body" id="cartBody"></div>
-      <div class="modal-foot" id="cartFoot"></div>
-    </div>
-  </div>
-
-  <!-- Checkout Modal -->
-  <div class="modal-overlay" id="checkoutModal" onclick="if(event.target===this) closeModal('checkoutModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <span>Delivery Address & Payment</span>
-        <button class="close-btn" onclick="closeModal('checkoutModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label>Full Name</label>
-          <input type="text" id="custName" placeholder="Enter your full name" />
-        </div>
-        <div class="form-group">
-          <label>Mobile Number</label>
-          <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
-        </div>
-        <div class="form-group">
-          <label>Full Address</label>
-          <textarea id="custAddr" rows="3" placeholder="House No, Area, City, Pincode"></textarea>
-        </div>
-        <div class="form-group">
-          <label>Payment Method</label>
-          <input type="text" value="Cash on Delivery (COD)" readonly style="background:#f5f5f5;" />
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn-orange" onclick="placeOrder()">Confirm Order</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Wishlist Modal -->
-  <div class="modal-overlay" id="wishModal" onclick="if(event.target===this) closeModal('wishModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <span>My Wishlist</span>
-        <button class="close-btn" onclick="closeModal('wishModal')">&times;</button>
-      </div>
-      <div class="modal-body" id="wishBody"></div>
-    </div>
-  </div>
-
-  <!-- Orders Modal -->
-  <div class="modal-overlay" id="ordersModal" onclick="if(event.target===this) closeModal('ordersModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <span>My Orders</span>
-        <button class="close-btn" onclick="closeModal('ordersModal')">&times;</button>
-      </div>
-      <div class="modal-body" id="ordersBody"></div>
-    </div>
-  </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    const categories = [
-      { id: 'All', name: 'All', icon: 'fa-border-all' },
-      { id: 'Mobiles', name: 'Mobiles', icon: 'fa-mobile-screen-button' },
-      { id: 'Electronics', name: 'Electronics', icon: 'fa-headphones' },
-      { id: 'Fashion', name: 'Fashion', icon: 'fa-shirt' },
-      { id: 'Home', name: 'Home', icon: 'fa-couch' },
-      { id: 'Appliances', name: 'Appliances', icon: 'fa-blender' }
+    // State
+    let appMode = 'customer'; // customer | captain
+    let distanceKm = 5.2;
+    let selectedVehicle = 'Bike';
+    let selectedPay = 'UPI';
+
+    const vehicleRates = [
+      { id: 'Bike', name: 'ZippGo Bike', emoji: '🏍️', base: 15, perKm: 6, eta: '2 min', seats: '1 seat' },
+      { id: 'Auto', name: 'ZippGo Auto', emoji: '🛺', base: 25, perKm: 10, eta: '3 min', seats: '3 seats' },
+      { id: 'Cab', name: 'ZippGo Mini', emoji: '🚕', base: 45, perKm: 14, eta: '5 min', seats: '4 seats' }
     ];
 
-    const products = [
-      { id: 1, brand: 'SoundMax', title: 'Wireless Bluetooth Headphones', category: 'Electronics', price: 1499, oldPrice: 3999, rating: 4.4, emoji: '🎧', desc: 'Deep bass, 40-hour battery backup, dual pairing and fast Type-C charging.' },
-      { id: 2, brand: 'ChronoFit', title: 'AMOLED Smart Watch Calling', category: 'Electronics', price: 2199, oldPrice: 5999, rating: 4.3, emoji: '⌚', desc: '1.43" HD display, Bluetooth calling, SpO2, heart rate monitor, IP68 waterproof.' },
-      { id: 3, brand: 'VivoStyle', title: '5G Smartphone (8GB/128GB)', category: 'Mobiles', price: 18999, oldPrice: 24999, rating: 4.5, emoji: '📱', desc: '50MP OIS camera, 120Hz AMOLED display, 5500mAh battery with 67W fast charging.' },
-      { id: 4, brand: 'BassBoom', title: 'Portable Bluetooth Speaker', category: 'Electronics', price: 1299, oldPrice: 2999, rating: 4.2, emoji: '🔊', desc: '16W stereo sound, splashproof design, 12-hour playtime and built-in mic.' },
-      { id: 5, brand: 'ComfortPro', title: 'Ergonomic Office Chair', category: 'Home', price: 6999, oldPrice: 12999, rating: 4.4, emoji: '🪑', desc: 'Breathable mesh back, lumbar support, adjustable height and smooth wheels.' },
-      { id: 6, brand: 'UrbanWear', title: 'Men Checkered Casual Shirt', category: 'Fashion', price: 649, oldPrice: 1499, rating: 4.1, emoji: '👔', desc: '100% pure cotton, slim fit, soft breathable fabric suitable for all seasons.' },
-      { id: 7, brand: 'BrewFast', title: 'Electric Kettle 1.7L Stainless', category: 'Appliances', price: 899, oldPrice: 1999, rating: 4.3, emoji: '🫖', desc: 'Auto shut-off protection, 1500W fast boil, 360-degree cordless base.' },
-      { id: 8, brand: 'KicksHub', title: 'Running Sports Shoes for Men', category: 'Fashion', price: 1199, oldPrice: 2999, rating: 4.2, emoji: '👟', desc: 'Lightweight EVA sole, cushioned insole, breathable knit upper for daily running.' },
-      { id: 9, brand: 'VisionX', title: 'Smart LED TV 43 inch Full HD', category: 'Appliances', price: 21999, oldPrice: 34999, rating: 4.5, emoji: '📺', desc: 'Frameless display, Dolby Audio, built-in Wi-Fi, YouTube & OTT apps.' },
-      { id: 10, brand: 'SnapShot', title: 'Mirrorless DSLR Camera Kit', category: 'Electronics', price: 45999, oldPrice: 59999, rating: 4.7, emoji: '📷', desc: '24.2MP sensor, 4K video recording, fast autofocus with 15-45mm lens.' }
-    ];
+    let captain = JSON.parse(localStorage.getItem('zg_captain') || 'null');
+    let isOnline = JSON.parse(localStorage.getItem('zg_online') || 'false');
+    let activeRide = JSON.parse(localStorage.getItem('zg_active_ride') || 'null');
+    let rideHistory = JSON.parse(localStorage.getItem('zg_history') || '[]');
 
-    let activeCategory = 'All';
-    let cart = JSON.parse(localStorage.getItem('sk_cart') || '[]');
-    let wishlist = JSON.parse(localStorage.getItem('sk_wish') || '[]');
-    let orders = JSON.parse(localStorage.getItem('sk_orders') || '[]');
+    // Leaflet Map Setup (Centered on Dadri / Greater Noida)
+    const defaultLat = 28.5535, defaultLng = 77.5540;
+    const map = L.map('map', { zoomControl: false }).setView([defaultLat, defaultLng], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
 
-    function saveState() {
-      localStorage.setItem('sk_cart', JSON.stringify(cart));
-      localStorage.setItem('sk_wish', JSON.stringify(wishlist));
-      localStorage.setItem('sk_orders', JSON.stringify(orders));
-      updateBadges();
+    let pickupMarker = L.marker([defaultLat, defaultLng]).addTo(map).bindPopup('Pickup Location');
+    let dropMarker = L.marker([28.5700, 77.5000]).addTo(map).bindPopup('Drop Location');
+    let routeLine = L.polyline([[defaultLat, defaultLng], [28.5700, 77.5000]], { color: '#181818', weight: 4, dashArray: '6, 6' }).addTo(map);
+
+    map.on('click', function(e) {
+      dropMarker.setLatLng(e.latlng);
+      const p = pickupMarker.getLatLng();
+      routeLine.setLatLngs([p, e.latlng]);
+      const d = (p.distanceTo(e.latlng) / 1000);
+      distanceKm = Math.max(1.2, +(d * 1.25).toFixed(1));
+      document.getElementById('dropInput').value = `Pinned Spot (${e.latlng.lat.toFixed(3)}, ${e.latlng.lng.toFixed(3)})`;
+      recalcFare();
+      showToast(`Drop updated: ${distanceKm} km`);
+    });
+
+    function locateMe() {
+      if (!navigator.geolocation) { showToast('GPS not supported'); return; }
+      navigator.geolocation.getCurrentPosition(pos => {
+        const latlng = [pos.coords.latitude, pos.coords.longitude];
+        map.setView(latlng, 14);
+        pickupMarker.setLatLng(latlng);
+        routeLine.setLatLngs([latlng, dropMarker.getLatLng()]);
+        document.getElementById('pickupInput').value = 'My Current GPS Location';
+        showToast('GPS Location updated!');
+      }, () => showToast('Location permission denied'));
+    }
+
+    function saveAll() {
+      localStorage.setItem('zg_captain', JSON.stringify(captain));
+      localStorage.setItem('zg_online', JSON.stringify(isOnline));
+      localStorage.setItem('zg_active_ride', JSON.stringify(activeRide));
+      localStorage.setItem('zg_history', JSON.stringify(rideHistory));
     }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2000);
+      setTimeout(() => t.classList.remove('show'), 2300);
     }
 
-    function updateBadges() {
-      const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
-      const cb = document.getElementById('cartBadge');
-      cb.textContent = cartCount;
-      cb.style.display = cartCount ? 'inline-block' : 'none';
-
-      const wb = document.getElementById('wishBadge');
-      wb.textContent = wishlist.length;
-      wb.style.display = wishlist.length ? 'inline-block' : 'none';
+    function calcFare(vehId) {
+      const v = vehicleRates.find(x => x.id === vehId);
+      return Math.round(v.base + v.perKm * distanceKm);
     }
 
-    function renderCategories() {
-      const bar = document.getElementById('categoryBar');
-      bar.innerHTML = categories.map(c => `
-        <div class="cat-item ${activeCategory === c.id ? 'active' : ''}" onclick="selectCategory('${c.id}')">
-          <div class="cat-icon"><i class="fa-solid ${c.icon}"></i></div>
-          <span class="cat-name">${c.name}</span>
+    function setQuickDrop(name, km) {
+      document.getElementById('dropInput').value = name;
+      distanceKm = km;
+      recalcFare();
+    }
+
+    function recalcFare() {
+      document.getElementById('distLabel').textContent = `~${distanceKm} km`;
+      renderVehicles();
+    }
+
+    function renderVehicles() {
+      document.getElementById('vehicleList').innerHTML = vehicleRates.map(v => `
+        <div class="veh-item ${selectedVehicle === v.id ? 'selected' : ''}" onclick="selectedVehicle='${v.id}'; renderVehicles();">
+          <div class="veh-left">
+            <span class="veh-emoji">${v.emoji}</span>
+            <div>
+              <div class="veh-name">${v.name}</div>
+              <div class="veh-meta">${v.seats} • Fast pickup</div>
+            </div>
+          </div>
+          <div>
+            <div class="veh-price">₹${calcFare(v.id)}</div>
+            <div class="veh-eta">${v.eta} away</div>
+          </div>
         </div>
       `).join('');
     }
 
-    function selectCategory(cat) {
-      activeCategory = cat;
-      document.getElementById('sectionTitle').textContent = cat === 'All' ? 'Deals of the Day' : `${cat} Store`;
-      renderCategories();
-      renderProducts();
-    }
-
-    function renderProducts() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filtered = products.filter(p => {
-        const matchCat = activeCategory === 'All' || p.category === activeCategory;
-        const matchQ = !q || p.title.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
-        return matchCat && matchQ;
+    function selectPay(method) {
+      selectedPay = method;
+      ['UPI', 'Cash', 'Wallet'].forEach(m => {
+        document.getElementById('pay' + m).classList.toggle('active', m === method);
       });
-      const grid = document.getElementById('productGrid');
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><i class="fa-solid fa-magnifying-glass"></i><p>No products found</p></div>`;
-        return;
+    }
+
+    function setAppMode(mode) {
+      appMode = mode;
+      document.getElementById('pillCustomer').classList.toggle('active', mode === 'customer');
+      document.getElementById('pillCaptain').classList.toggle('active', mode === 'captain');
+      document.getElementById('modeTag').textContent = mode === 'customer' ? 'Customer' : 'Captain Mode';
+      document.getElementById('customerView').classList.toggle('hidden', mode !== 'customer');
+      document.getElementById('captainView').classList.toggle('hidden', mode !== 'captain');
+      document.getElementById('navHome').classList.toggle('active', mode === 'customer');
+      document.getElementById('navCaptain').classList.toggle('active', mode === 'captain');
+      document.getElementById('navHistory').classList.remove('active');
+      document.getElementById('custHistoryCard').classList.add('hidden');
+      document.getElementById('bookingCard').classList.remove('hidden');
+      document.getElementById('vehicleCard').classList.remove('hidden');
+      renderActiveStates();
+      setTimeout(() => map.invalidateSize(), 150);
+    }
+
+    function navSwitch(tab) {
+      if (tab === 'home') {
+        setAppMode('customer');
+      } else if (tab === 'history') {
+        setAppMode('customer');
+        document.getElementById('bookingCard').classList.add('hidden');
+        document.getElementById('vehicleCard').classList.add('hidden');
+        document.getElementById('custHistoryCard').classList.remove('hidden');
+        document.getElementById('navHome').classList.remove('active');
+        document.getElementById('navHistory').classList.add('active');
+        renderHistory();
       }
-      grid.innerHTML = filtered.map(p => {
-        const off = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
-        const wished = wishlist.includes(p.id);
-        return `
-          <div class="product-card" onclick="openDetail(${p.id})">
-            <button class="wish-btn ${wished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWish(${p.id})">
-              <i class="fa-${wished ? 'solid' : 'regular'} fa-heart"></i>
-            </button>
-            <div class="prod-img">${p.emoji}</div>
-            <div class="prod-info">
-              <div class="prod-brand">${p.brand}</div>
-              <div class="prod-title">${p.title}</div>
-              <div class="prod-rating">${p.rating} <i class="fa-solid fa-star" style="font-size:8px;"></i></div>
-              <div class="price-row">
-                <span class="price-now">₹${p.price.toLocaleString('en-IN')}</span>
-                <span class="price-old">₹${p.oldPrice.toLocaleString('en-IN')}</span>
-                <span class="price-off">${off}% off</span>
-              </div>
-              <button class="add-btn" onclick="event.stopPropagation(); addToCart(${p.id})">Add to Cart</button>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
-    function toggleWish(id) {
-      if (wishlist.includes(id)) {
-        wishlist = wishlist.filter(x => x !== id);
-        showToast('Removed from Wishlist');
-      } else {
-        wishlist.push(id);
-        showToast('Added to Wishlist');
-      }
-      saveState();
-      renderProducts();
-    }
-
-    function addToCart(id) {
-      const existing = cart.find(i => i.id === id);
-      if (existing) existing.qty += 1;
-      else cart.push({ id, qty: 1 });
-      saveState();
-      showToast('Added to Cart!');
-    }
-
-    function changeQty(id, delta) {
-      const item = cart.find(i => i.id === id);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
-      saveState();
-      openCart();
-    }
-
-    function openDetail(id) {
-      const p = products.find(x => x.id === id);
-      const off = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
-      document.getElementById('detailBody').innerHTML = `
-        <div style="text-align:center;font-size:90px;background:#f8f9fa;border-radius:10px;padding:24px;margin-bottom:14px;">${p.emoji}</div>
-        <div style="font-size:12px;color:#878787;font-weight:700;">${p.brand} • ${p.category}</div>
-        <h3 style="font-size:18px;margin:4px 0 8px;">${p.title}</h3>
-        <div class="prod-rating" style="margin-bottom:10px;">${p.rating} ★</div>
-        <div class="price-row" style="margin-bottom:12px;">
-          <span class="price-now" style="font-size:22px;">₹${p.price.toLocaleString('en-IN')}</span>
-          <span class="price-old" style="font-size:14px;">₹${p.oldPrice.toLocaleString('en-IN')}</span>
-          <span class="price-off" style="font-size:14px;">${off}% off</span>
-        </div>
-        <p style="font-size:13px;color:#444;line-height:1.5;">${p.desc}</p>
-        <div class="summary-box">
-          <div><i class="fa-solid fa-truck" style="color:#2874f0;"></i> Free Delivery available</div>
-          <div style="margin-top:4px;"><i class="fa-solid fa-rotate-left" style="color:#2874f0;"></i> 7 Days Replacement Policy</div>
-        </div>
-      `;
-      document.getElementById('detailFoot').innerHTML = `
-        <button class="btn-blue" onclick="addToCart(${p.id}); closeModal('detailModal');">Add to Cart</button>
-        <button class="btn-orange" onclick="addToCart(${p.id}); closeModal('detailModal'); openCart();">Buy Now</button>
-      `;
-      openModal('detailModal');
-    }
-
-    function openCart() {
-      const body = document.getElementById('cartBody');
-      const foot = document.getElementById('cartFoot');
-      if (!cart.length) {
-        body.innerHTML = `<div class="empty-state"><i class="fa-solid fa-cart-shopping"></i><p>Your cart is empty!</p></div>`;
-        foot.innerHTML = `<button class="btn-blue" onclick="closeModal('cartModal')">Continue Shopping</button>`;
-      } else {
-        let mrp = 0, total = 0;
-        body.innerHTML = cart.map(item => {
-          const p = products.find(x => x.id === item.id);
-          mrp += p.oldPrice * item.qty;
-          total += p.price * item.qty;
-          return `
-            <div class="cart-item">
-              <div class="cart-emoji">${p.emoji}</div>
-              <div class="cart-details">
-                <div style="font-weight:600;font-size:14px;">${p.title}</div>
-                <div style="font-size:13px;margin-top:2px;"><b>₹${(p.price * item.qty).toLocaleString('en-IN')}</b> <span class="price-old">₹${(p.oldPrice * item.qty).toLocaleString('en-IN')}</span></div>
-                <div class="qty-row">
-                  <button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button>
-                  <span style="font-weight:600;font-size:13px;">${item.qty}</span>
-                  <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('') + `
-          <div class="summary-box">
-            <div class="summary-row"><span>Price (${cart.reduce((s,i)=>s+i.qty,0)} items)</span><span>₹${mrp.toLocaleString('en-IN')}</span></div>
-            <div class="summary-row"><span>Discount</span><span style="color:#388e3c;">− ₹${(mrp - total).toLocaleString('en-IN')}</span></div>
-            <div class="summary-row"><span>Delivery Charges</span><span style="color:#388e3c;">FREE</span></div>
-            <div class="summary-total"><span>Total Amount</span><span>₹${total.toLocaleString('en-IN')}</span></div>
-          </div>
-        `;
-        foot.innerHTML = `<button class="btn-orange" onclick="closeModal('cartModal'); openModal('checkoutModal');">Place Order</button>`;
-      }
-      openModal('cartModal');
-    }
-
-    function placeOrder() {
-      const name = document.getElementById('custName').value.trim();
-      const phone = document.getElementById('custPhone').value.trim();
-      const addr = document.getElementById('custAddr').value.trim();
-      if (!name || phone.length < 10 || !addr) {
-        showToast('Please fill valid name, phone & address');
-        return;
-      }
-      const total = cart.reduce((s, i) => s + products.find(p => p.id === i.id).price * i.qty, 0);
-      const order = {
-        id: 'SK' + Date.now().toString().slice(-6),
-        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
-        name, phone, addr, total,
-        items: cart.map(i => ({ ...i, title: products.find(p => p.id === i.id).title, emoji: products.find(p => p.id === i.id).emoji }))
+    // Customer books ride
+    function bookRide() {
+      const pickup = document.getElementById('pickupInput').value.trim();
+      const drop = document.getElementById('dropInput').value.trim();
+      if (!pickup || !drop) { showToast('Enter Pickup & Drop location'); return; }
+      const fare = calcFare(selectedVehicle);
+      const otp = Math.floor(1000 + Math.random() * 9000).toString();
+      activeRide = {
+        id: 'ZG' + Date.now().toString().slice(-5),
+        pickup, drop, distanceKm,
+        vehicle: selectedVehicle,
+        fare, payment: selectedPay,
+        otp,
+        status: 'searching', // searching | accepted | started
+        captainName: null,
+        captainVeh: null
       };
-      orders.unshift(order);
-      cart = [];
-      saveState();
-      closeModal('checkoutModal');
-      showToast('Order Placed Successfully!');
-      openOrders();
+      saveAll();
+      renderActiveStates();
+      showToast('Ride booked! Searching nearby Captains...');
     }
 
-    function openWishlist() {
-      const body = document.getElementById('wishBody');
-      if (!wishlist.length) {
-        body.innerHTML = `<div class="empty-state"><i class="fa-regular fa-heart"></i><p>No items in Wishlist</p></div>`;
-      } else {
-        body.innerHTML = wishlist.map(id => {
-          const p = products.find(x => x.id === id);
-          return `
-            <div class="cart-item">
-              <div class="cart-emoji">${p.emoji}</div>
-              <div class="cart-details">
-                <div style="font-weight:600;font-size:14px;">${p.title}</div>
-                <div style="font-size:14px;font-weight:700;margin:4px 0;">₹${p.price.toLocaleString('en-IN')}</div>
-                <div style="display:flex;gap:8px;">
-                  <button class="add-btn" style="width:auto;padding:5px 12px;" onclick="addToCart(${p.id}); closeModal('wishModal');">Add to Cart</button>
-                  <button class="qty-btn" style="width:auto;padding:0 10px;" onclick="toggleWish(${p.id}); openWishlist();">Remove</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
+    function cancelActiveRide() {
+      activeRide = null;
+      saveAll();
+      renderActiveStates();
+      showToast('Ride cancelled');
+    }
+
+    // Captain Registration
+    function registerCaptain() {
+      const name = document.getElementById('capName').value.trim();
+      const phone = document.getElementById('capPhone').value.trim();
+      const vehType = document.getElementById('capVehType').value;
+      const vehNo = document.getElementById('capVehNo').value.trim().toUpperCase();
+      const dl = document.getElementById('capDL').value.trim().toUpperCase();
+      const upi = document.getElementById('capUPI').value.trim();
+
+      if (!name || phone.length < 10 || !vehNo || !dl) {
+        showToast('Please fill Name, 10-digit Phone, Vehicle No & DL');
+        return;
       }
-      openModal('wishModal');
+      captain = {
+        name, phone, vehType, vehNo, dl, upi: upi || 'Not set',
+        wallet: 0, today: 0, rides: 0
+      };
+      isOnline = true;
+      saveAll();
+      renderActiveStates();
+      showToast('Captain Registered! You are Online.');
     }
 
-    function openOrders() {
-      const body = document.getElementById('ordersBody');
-      if (!orders.length) {
-        body.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>No orders placed yet</p></div>`;
+    function toggleDuty() {
+      isOnline = !isOnline;
+      saveAll();
+      renderActiveStates();
+      showToast(isOnline ? 'You are now ONLINE' : 'You are now OFFLINE');
+    }
+
+    function simulateRideRequest() {
+      if (!isOnline) { showToast('Go ONLINE first to get rides'); return; }
+      if (activeRide) { showToast('Complete or reject current ride first'); return; }
+      const samples = [
+        { p: 'Dadri Bus Stand', d: 'Pari Chowk Metro', km: 8.4 },
+        { p: 'Knowledge Park V', d: 'Gaur City Mall', km: 6.2 },
+        { p: 'Surajpur Court', d: 'Alpha 1 Metro', km: 5.5 }
+      ];
+      const s = samples[Math.floor(Math.random() * samples.length)];
+      const veh = captain ? captain.vehType : 'Bike';
+      const v = vehicleRates.find(x => x.id === veh) || vehicleRates[0];
+      const fare = Math.round(v.base + v.perKm * s.km);
+      activeRide = {
+        id: 'ZG' + Date.now().toString().slice(-5),
+        pickup: s.p, drop: s.d, distanceKm: s.km,
+        vehicle: veh, fare, payment: 'UPI',
+        otp: Math.floor(1000 + Math.random() * 9000).toString(),
+        status: 'searching'
+      };
+      saveAll();
+      renderActiveStates();
+      showToast('New Ride Request Received!');
+    }
+
+    function acceptRide() {
+      if (!activeRide || !captain) return;
+      activeRide.status = 'accepted';
+      activeRide.captainName = captain.name;
+      activeRide.captainVeh = `${captain.vehType} • ${captain.vehNo}`;
+      saveAll();
+      renderActiveStates();
+      showToast(`Ride Accepted! OTP is ${activeRide.otp}`);
+    }
+
+    function rejectRide() {
+      activeRide = null;
+      saveAll();
+      renderActiveStates();
+      showToast('Ride Rejected');
+    }
+
+    function verifyRideOtp() {
+      const entered = document.getElementById('capOtpInput').value.trim();
+      if (!activeRide || entered !== activeRide.otp) {
+        showToast(`Invalid OTP! (Demo OTP: ${activeRide ? activeRide.otp : ''})`);
+        return;
+      }
+      activeRide.status = 'started';
+      saveAll();
+      renderActiveStates();
+      showToast('OTP Verified! Ride Started.');
+    }
+
+    function completeRide() {
+      if (!activeRide || !captain) return;
+      const earned = Math.round(activeRide.fare * 0.85); // 85% captain earning, 15% platform fee
+      captain.wallet += earned;
+      captain.today += earned;
+      captain.rides += 1;
+      rideHistory.unshift({
+        ...activeRide,
+        earned,
+        date: new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+      });
+      activeRide = null;
+      saveAll();
+      renderActiveStates();
+      showToast(`Ride Completed! ₹${earned} added to Captain Wallet`);
+    }
+
+    function withdrawWallet() {
+      if (!captain || captain.wallet <= 0) {
+        showToast('No balance to withdraw');
+        return;
+      }
+      const amt = captain.wallet;
+      captain.wallet = 0;
+      saveAll();
+      renderActiveStates();
+      showToast(`₹${amt} payout sent to ${captain.upi}!`);
+    }
+
+    function renderActiveStates() {
+      // Customer Active Ride Box
+      const custBox = document.getElementById('custActiveRide');
+      if (activeRide) {
+        custBox.classList.remove('hidden');
+        document.getElementById('custRideRoute').textContent = `${activeRide.pickup} → ${activeRide.drop}`;
+        document.getElementById('custRideOtp').textContent = activeRide.otp;
+        if (activeRide.status === 'searching') {
+          document.getElementById('custRideState').textContent = `SEARCHING ${activeRide.vehicle.toUpperCase()} CAPTAIN • ₹${activeRide.fare}`;
+          document.getElementById('custCaptainInfo').innerHTML = `Switch to <b>Captain</b> mode (top right) to accept this ride and test the full flow!`;
+        } else if (activeRide.status === 'accepted') {
+          document.getElementById('custRideState').textContent = `CAPTAIN ON THE WAY • ₹${activeRide.fare}`;
+          document.getElementById('custCaptainInfo').innerHTML = `<b>${activeRide.captainName}</b> (${activeRide.captainVeh}) accepted your ride. Share OTP <b>${activeRide.otp}</b>.`;
+        } else if (activeRide.status === 'started') {
+          document.getElementById('custRideState').textContent = `RIDE IN PROGRESS • ₹${activeRide.fare}`;
+          document.getElementById('custCaptainInfo').innerHTML = `On the way to <b>${activeRide.drop}</b> via ${activeRide.payment}.`;
+        }
       } else {
-        body.innerHTML = orders.map(o => `
-          <div class="summary-box" style="margin-top:0;margin-bottom:10px;">
-            <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;">
-              <span>Order #${o.id}</span>
-              <span style="color:#388e3c;">Confirmed</span>
-            </div>
-            <div style="font-size:11px;color:#666;margin-bottom:6px;">${o.date} • ${o.name}</div>
-            ${o.items.map(i => `<div style="font-size:13px;margin:2px 0;">${i.emoji} ${i.title} × ${i.qty}</div>`).join('')}
-            <div class="summary-total" style="font-size:13px;"><span>Total (COD)</span><span>₹${o.total.toLocaleString('en-IN')}</span></div>
+        custBox.classList.add('hidden');
+      }
+
+      // Captain View
+      if (!captain) {
+        document.getElementById('captainRegCard').classList.remove('hidden');
+        document.getElementById('captainDash').classList.add('hidden');
+      } else {
+        document.getElementById('captainRegCard').classList.add('hidden');
+        document.getElementById('captainDash').classList.remove('hidden');
+        document.getElementById('capDisplayName').textContent = `${captain.name} (${captain.vehNo})`;
+        document.getElementById('dutyBar').classList.toggle('online', isOnline);
+        document.getElementById('dutyStatusText').textContent = isOnline ? 'Online • Waiting for rides' : 'You are Offline';
+        document.getElementById('dutyBtn').textContent = isOnline ? 'GO OFFLINE' : 'GO ONLINE';
+        document.getElementById('statWallet').textContent = `₹${captain.wallet}`;
+        document.getElementById('statToday').textContent = `₹${captain.today}`;
+        document.getElementById('statRides').textContent = captain.rides;
+        document.getElementById('capProfileSummary').textContent = `DL: ${captain.dl} • Payout UPI: ${captain.upi} • 85% Captain Share`;
+
+        const reqCard = document.getElementById('incomingReqCard');
+        const onCard = document.getElementById('capOngoingCard');
+
+        if (isOnline && activeRide && activeRide.status === 'searching') {
+          reqCard.classList.remove('hidden');
+          onCard.classList.add('hidden');
+          document.getElementById('reqFare').textContent = `₹${activeRide.fare}`;
+          document.getElementById('reqPickup').textContent = activeRide.pickup;
+          document.getElementById('reqDrop').textContent = activeRide.drop;
+          document.getElementById('reqMeta').textContent = `${activeRide.vehicle} • ${activeRide.distanceKm} km • ${activeRide.payment}`;
+        } else if (activeRide && (activeRide.status === 'accepted' || activeRide.status === 'started')) {
+          reqCard.classList.add('hidden');
+          onCard.classList.remove('hidden');
+          document.getElementById('capOngoingFare').textContent = `₹${activeRide.fare}`;
+          document.getElementById('capOnPickup').textContent = activeRide.pickup;
+          document.getElementById('capOnDrop').textContent = activeRide.drop;
+          document.getElementById('otpVerifyBox').classList.toggle('hidden', activeRide.status !== 'accepted');
+          document.getElementById('completeRideBox').classList.toggle('hidden', activeRide.status !== 'started');
+        } else {
+          reqCard.classList.add('hidden');
+          onCard.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderHistory() {
+      const box = document.getElementById('custHistoryList');
+      if (!rideHistory.length) {
+        box.innerHTML = `<p style="font-size:13px;color:var(--muted);text-align:center;padding:20px 0;">No completed rides yet.</p>`;
+        return;
+      }
+      box.innerHTML = rideHistory.map(r => `
+        <div class="hist-item">
+          <div>
+            <div style="font-size:13px;font-weight:700;">${r.pickup} → ${r.drop}</div>
+            <div style="font-size:11px;color:var(--muted);">${r.date} • ${r.vehicle} (${r.distanceKm} km) • ${r.payment}</div>
           </div>
-        `).join('');
-      }
-      openModal('ordersModal');
+          <div style="font-weight:800;font-size:14px;">₹${r.fare}</div>
+        </div>
+      `).join('');
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-    renderCategories();
-    renderProducts();
-    updateBadges();
+    // Init
+    recalcFare();
+    renderActiveStates();
   </script>
 </body>
 </html>
