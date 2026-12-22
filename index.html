@@ -315,12 +315,61 @@
         </div>
       </div>
 
+      <!-- 1. UDHAR / LENA-DENA TRACKER -->
       <div class="section-card">
         <div class="section-head">
-          <span class="section-title" data-i18n="recent_title">Recent Entries</span>
-          <button class="edit-budget" onclick="switchTab('history')" data-i18n="see_all">Sabhi Dekhein ›</button>
+          <span class="section-title" data-i18n="udhar_title">Udhar / Lena-Dena Tracker</span>
+          <button class="edit-budget" onclick="openUdharModal()" data-i18n="btn_add_udhar">+ Jodein</button>
         </div>
-        <div id="recentList"></div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div style="background:var(--success-bg);padding:9px 11px;border-radius:12px;">
+            <div style="font-size:11px;color:var(--success);font-weight:700;" data-i18n="udhar_lena">Lena Hai (You'll Get)</div>
+            <div style="font-size:17px;font-weight:800;color:var(--success);" id="udharLenaTotal">₹0</div>
+          </div>
+          <div style="background:var(--danger-bg);padding:9px 11px;border-radius:12px;">
+            <div style="font-size:11px;color:var(--danger);font-weight:700;" data-i18n="udhar_dena">Dena Hai (You'll Give)</div>
+            <div style="font-size:17px;font-weight:800;color:var(--danger);" id="udharDenaTotal">₹0</div>
+          </div>
+        </div>
+        <div id="udharList"></div>
+      </div>
+
+      <!-- 6. MINI CALCULATOR & QUICK NOTEPAD -->
+      <div class="section-card">
+        <div class="section-head">
+          <span class="section-title" data-i18n="tools_title">Mini Calculator & Notepad</span>
+        </div>
+        <div class="type-toggle" style="margin-bottom:10px;">
+          <button class="type-btn active-exp" id="toolCalcBtn" onclick="switchTool('calc')" style="background:var(--primary);color:#fff;border-color:var(--primary);" data-i18n="tool_calc">Calculator</button>
+          <button class="type-btn" id="toolNoteBtn" onclick="switchTool('note')" data-i18n="tool_note">Quick Note</button>
+        </div>
+        <div id="calcBox">
+          <input type="text" class="input" id="calcDisplay" readonly placeholder="0" style="text-align:right;font-size:20px;font-weight:700;margin-bottom:8px;" />
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+            <button class="btn-outline" onclick="calcPress('7')">7</button>
+            <button class="btn-outline" onclick="calcPress('8')">8</button>
+            <button class="btn-outline" onclick="calcPress('9')">9</button>
+            <button class="btn-outline" style="color:var(--danger);" onclick="calcClear()">C</button>
+            <button class="btn-outline" onclick="calcPress('4')">4</button>
+            <button class="btn-outline" onclick="calcPress('5')">5</button>
+            <button class="btn-outline" onclick="calcPress('6')">6</button>
+            <button class="btn-outline" onclick="calcPress('/')">÷</button>
+            <button class="btn-outline" onclick="calcPress('1')">1</button>
+            <button class="btn-outline" onclick="calcPress('2')">2</button>
+            <button class="btn-outline" onclick="calcPress('3')">3</button>
+            <button class="btn-outline" onclick="calcPress('*')">×</button>
+            <button class="btn-outline" onclick="calcPress('0')">0</button>
+            <button class="btn-outline" onclick="calcPress('.')">.</button>
+            <button class="btn-outline" style="background:var(--primary);color:#fff;" onclick="calcEval()">=</button>
+            <button class="btn-outline" onclick="calcPress('+')">+</button>
+            <button class="btn-outline" style="grid-column:span 2;" onclick="calcBack()">⌫</button>
+            <button class="btn-outline" style="grid-column:span 2;" onclick="calcPress('-')">−</button>
+          </div>
+        </div>
+        <div id="noteBox" class="hidden">
+          <textarea class="input" id="quickNotepad" rows="4" placeholder="Rough hisab ya zaroori baat yahan likhein..." oninput="saveNote()"></textarea>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;text-align:right;" id="noteSavedStatus">Auto-saved</div>
+        </div>
       </div>
     </div>
 
@@ -353,7 +402,7 @@
     <div id="profitView" class="hidden">
       <button class="pdf-btn no-print" onclick="downloadPDF()" data-i18n="btn_pdf_report">📄 Report PDF Download Karein</button>
       <div class="section-card">
-        <div class="section-head"><span class="section-title" data-i18n="rep_summary">Monthly Profit / Summary</span></div>
+        <div class="section-head"><span class="section-title" data-i18n="rep_summary">Monthly Report / Summary</span></div>
         <div id="summaryReport"></div>
       </div>
       <div class="section-card">
@@ -467,7 +516,7 @@
     <button class="nav-add-btn" onclick="openModal()" title="Add">+</button>
     <button class="nav-item" id="navProfit" onclick="switchTab('profit')">
       <span class="nav-icon">📊</span>
-      <span data-i18n="nav_profit">Profit</span>
+      <span data-i18n="nav_profit">Report</span>
     </button>
     <button class="nav-item" id="navSettings" onclick="switchTab('settings')">
       <span class="nav-icon">⚙️</span>
@@ -514,6 +563,33 @@
     </div>
   </div>
 
+  <!-- ADD UDHAR MODAL -->
+  <div class="modal-backdrop" id="udharModalBackdrop" onclick="if(event.target===this) closeUdharModal()">
+    <div class="modal">
+      <div class="modal-title">
+        <span data-i18n="udhar_modal_title">Udhar Entry Jodein</span>
+        <button onclick="closeUdharModal()" style="border:none;background:none;font-size:22px;cursor:pointer;color:var(--text);">×</button>
+      </div>
+      <div class="type-toggle">
+        <button class="type-btn active-inc" id="uBtnLena" onclick="setUdharType('lena')" data-i18n="udhar_lena_btn">Lena Hai (+)</button>
+        <button class="type-btn" id="uBtnDena" onclick="setUdharType('dena')" data-i18n="udhar_dena_btn">Dena Hai (-)</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="udhar_person">Naam (Person Name)</label>
+        <input type="text" class="input" id="uName" placeholder="e.g. Rahul, Rohit..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="lbl_amount">Rakam (₹)</label>
+        <input type="number" class="input" id="uAmount" placeholder="500" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="lbl_note">Note (Optional)</label>
+        <input type="text" class="input" id="uNote" placeholder="e.g. Lunch, Rent..." />
+      </div>
+      <button class="save-btn" onclick="saveUdhar()" data-i18n="btn_save">Save Entry</button>
+    </div>
+  </div>
+
   <script>
     const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     const CATEGORIES = [
@@ -528,13 +604,13 @@
         lbl_username: "Username / Mobile Number", lbl_pin: "4-Digit PIN / Password",
         btn_login: "Login / Account Banayein",
         auth_note: "Data is device par surakshit rehta hai. Backup & Restore ke liye Settings mein Google Drive ya Mobile Folder use karein.",
-        nav_home: "Home", nav_history: "History", nav_profit: "Profit", nav_settings: "Settings",
+        nav_home: "Home", nav_history: "History", nav_profit: "Report", nav_settings: "Settings",
         card_today_exp: "Aaj ka Kharcha", card_month_inc: "Mahine ki Aamdani",
         card_month_exp: "Mahine ka Kharcha", card_balance: "Bachat (Balance)",
-        btn_budget: "Budget", recent_title: "Recent Entries", see_all: "Sabhi Dekhein ›",
+        btn_budget: "Budget", udhar_title: "Udhar / Lena-Dena Tracker", btn_add_udhar: "+ Jodein", udhar_lena: "Lena Hai (You'll Get)", udhar_dena: "Dena Hai (You'll Give)", tools_title: "Mini Calculator & Notepad", tool_calc: "Calculator", tool_note: "Quick Note", udhar_modal_title: "Udhar Entry Jodein", udhar_lena_btn: "Lena Hai (+)", udhar_dena_btn: "Dena Hai (-)", udhar_person: "Naam (Person Name)",
         opt_all_type: "Sabhi Type", opt_exp: "Sirf Kharcha", opt_inc: "Sirf Aamdani",
         btn_pdf_report: "📄 Report PDF Download Karein",
-        rep_summary: "Monthly Profit / Summary", rep_cat: "Category-wise Kharcha", rep_mode: "Payment Mode Summary",
+        rep_summary: "Monthly Report / Summary", rep_cat: "Category-wise Kharcha", rep_mode: "Payment Mode Summary",
         profile_sub: "Apni profile photo lagayein", btn_add_photo: "📷 Photo Add / Change",
         set_lang_t: "Language (Bhasha)", set_lang_d: "English, Hinglish ya Hindi chunein",
         set_theme_t: "Theme Mode", set_theme_d: "Light ya Dark mode badlein",
@@ -555,13 +631,13 @@
         lbl_username: "Username / Mobile Number", lbl_pin: "4-Digit PIN / Password",
         btn_login: "Login / Create Account",
         auth_note: "Data is stored safely on this device. Use Google Drive or Mobile Folder in Settings for backup & restore.",
-        nav_home: "Home", nav_history: "History", nav_profit: "Profit", nav_settings: "Settings",
+        nav_home: "Home", nav_history: "History", nav_profit: "Report", nav_settings: "Settings",
         card_today_exp: "Today's Expense", card_month_inc: "Monthly Income",
         card_month_exp: "Monthly Expense", card_balance: "Net Balance",
-        btn_budget: "Budget", recent_title: "Recent Entries", see_all: "View All ›",
+        btn_budget: "Budget", udhar_title: "Udhar / Credit-Debit Tracker", btn_add_udhar: "+ Add", udhar_lena: "You'll Get (Lena)", udhar_dena: "You'll Give (Dena)", tools_title: "Mini Calculator & Notepad", tool_calc: "Calculator", tool_note: "Quick Note", udhar_modal_title: "Add Udhar Entry", udhar_lena_btn: "You'll Get (+)", udhar_dena_btn: "You'll Give (-)", udhar_person: "Person Name",
         opt_all_type: "All Types", opt_exp: "Expense Only", opt_inc: "Income Only",
         btn_pdf_report: "📄 Download PDF Report",
-        rep_summary: "Monthly Profit / Summary", rep_cat: "Category-wise Expense", rep_mode: "Payment Mode Summary",
+        rep_summary: "Monthly Report / Summary", rep_cat: "Category-wise Expense", rep_mode: "Payment Mode Summary",
         profile_sub: "Add your profile photo", btn_add_photo: "📷 Add / Change Photo",
         set_lang_t: "Language", set_lang_d: "Choose English, Hinglish, or Hindi",
         set_theme_t: "Theme Mode", set_theme_d: "Switch Light or Dark theme",
@@ -582,13 +658,13 @@
         lbl_username: "यूज़रनेम / मोबाइल नंबर", lbl_pin: "4-अंकों का पिन / पासवर्ड",
         btn_login: "लॉगिन / अकाउंट बनाएं",
         auth_note: "डेटा इस डिवाइस पर सुरक्षित रहता है। बैकअप और रिस्टोर के लिए सेटिंग्स में Google Drive या मोबाइल फ़ोल्डर चुनें।",
-        nav_home: "होम", nav_history: "हिस्ट्री", nav_profit: "प्रॉफ़िट", nav_settings: "सेटिंग्स",
+        nav_home: "होम", nav_history: "हिस्ट्री", nav_profit: "रिपोर्ट", nav_settings: "सेटिंग्स",
         card_today_exp: "आज का खर्चा", card_month_inc: "महीने की आमदनी",
         card_month_exp: "महीने का खर्चा", card_balance: "बचत (बैलेंस)",
-        btn_budget: "बजट", recent_title: "हाल की एंट्री", see_all: "सभी देखें ›",
+        btn_budget: "बजट", udhar_title: "उधार / लेना-देना ट्रैकर", btn_add_udhar: "+ जोड़ें", udhar_lena: "लेना है (मिलेगा)", udhar_dena: "देना है (बकाया)", tools_title: "मिनी कैलकुलेटर और नोटपैड", tool_calc: "कैलकुलेटर", tool_note: "क्विक नोट", udhar_modal_title: "उधार एंट्री जोड़ें", udhar_lena_btn: "लेना है (+)", udhar_dena_btn: "देना है (-)", udhar_person: "व्यक्ति का नाम",
         opt_all_type: "सभी प्रकार", opt_exp: "सिर्फ़ खर्चा", opt_inc: "सिर्फ़ आमदनी",
         btn_pdf_report: "📄 रिपोर्ट PDF डाउनलोड करें",
-        rep_summary: "मासिक प्रॉफ़िट / सारांश", rep_cat: "कैटेगरी के अनुसार खर्चा", rep_mode: "पेमेंट मोड सारांश",
+        rep_summary: "मासिक रिपोर्ट / सारांश", rep_cat: "कैटेगरी के अनुसार खर्चा", rep_mode: "पेमेंट मोड सारांश",
         profile_sub: "अपनी प्रोफ़ाइल फ़ोटो लगाएं", btn_add_photo: "📷 फ़ोटो जोड़ें / बदलें",
         set_lang_t: "भाषा (Language)", set_lang_d: "अंग्रेज़ी, हिंग्लिश या हिन्दी चुनें",
         set_theme_t: "थीम मोड", set_theme_d: "लाइट या डार्क मोड बदलें",
@@ -611,6 +687,9 @@
       lang: localStorage.getItem("kb_lang") || "hinglish",
       theme: localStorage.getItem("kb_theme") || "light",
       entries: [],
+      udhar: [],
+      note: "",
+      udharType: "lena",
       budget: 15000,
       avatar: "",
       viewDate: new Date(),
@@ -654,7 +733,89 @@
     function toggleTheme() {
       state.theme = state.theme === "dark" ? "light" : "dark";
       localStorage.setItem("kb_theme", state.theme);
-      applyTheme();
+  
+    /* --- UDHAR TRACKER --- */
+    function setUdharType(t) {
+      state.udharType = t;
+      document.getElementById("uBtnLena").className = "type-btn" + (t === "lena" ? " active-inc" : "");
+      document.getElementById("uBtnDena").className = "type-btn" + (t === "dena" ? " active-exp" : "");
+    }
+    function openUdharModal() {
+      document.getElementById("uName").value = "";
+      document.getElementById("uAmount").value = "";
+      document.getElementById("uNote").value = "";
+      setUdharType("lena");
+      document.getElementById("udharModalBackdrop").classList.add("open");
+    }
+    function closeUdharModal() { document.getElementById("udharModalBackdrop").classList.remove("open"); }
+    function saveUdhar() {
+      const name = document.getElementById("uName").value.trim();
+      const amount = Number(document.getElementById("uAmount").value);
+      const note = document.getElementById("uNote").value.trim();
+      if (!name || !amount || amount <= 0) { alert(state.lang === "en" ? "Enter name and amount!" : "Naam aur sahi rakam dalein!"); return; }
+      state.udhar.unshift({ id: Date.now(), type: state.udharType, name, amount, note, date: new Date().toISOString().split("T")[0] });
+      saveData(); closeUdharModal(); renderUdhar();
+    }
+    function deleteUdhar(id) {
+      if (confirm(state.lang === "en" ? "Mark settled & remove?" : "Hisab poora hua? Isse hatayein?")) {
+        state.udhar = state.udhar.filter(u => u.id !== id);
+        saveData(); renderUdhar();
+      }
+    }
+    function renderUdhar() {
+      const lena = state.udhar.filter(u => u.type === "lena").reduce((s, u) => s + u.amount, 0);
+      const dena = state.udhar.filter(u => u.type === "dena").reduce((s, u) => s + u.amount, 0);
+      document.getElementById("udharLenaTotal").textContent = fmt(lena);
+      document.getElementById("udharDenaTotal").textContent = fmt(dena);
+      const el = document.getElementById("udharList");
+      el.innerHTML = state.udhar.length ? state.udhar.map(u => `
+        <div class="entry-item" style="box-shadow:none;padding:10px 11px;margin-bottom:6px;">
+          <div class="entry-left">
+            <div class="entry-title">${u.name}</div>
+            <div class="entry-sub">${u.type === 'lena' ? (state.lang==='en'?'You will get':'Lena hai') : (state.lang==='en'?'You will give':'Dena hai')}${u.note ? ' • ' + u.note : ''} • ${u.date}</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amt ${u.type === 'lena' ? 'val-green' : 'val-red'}">${fmt(u.amount)}</div>
+            <button class="edit-btn" onclick="deleteUdhar(${u.id})">✓</button>
+          </div>
+        </div>
+      `).join("") : `<div class="empty" style="padding:14px 6px;">${state.lang === "en" ? "No pending udhar." : "Koi udhar baaki nahi hai."}</div>`;
+    }
+
+    /* --- MINI CALCULATOR & NOTEPAD --- */
+    function switchTool(t) {
+      const isCalc = t === "calc";
+      document.getElementById("calcBox").classList.toggle("hidden", !isCalc);
+      document.getElementById("noteBox").classList.toggle("hidden", isCalc);
+      const cBtn = document.getElementById("toolCalcBtn");
+      const nBtn = document.getElementById("toolNoteBtn");
+      cBtn.style.background = isCalc ? "var(--primary)" : "var(--surface)";
+      cBtn.style.color = isCalc ? "#fff" : "var(--text)";
+      nBtn.style.background = !isCalc ? "var(--primary)" : "var(--surface)";
+      nBtn.style.color = !isCalc ? "#fff" : "var(--text)";
+    }
+    function calcPress(ch) {
+      const d = document.getElementById("calcDisplay");
+      if (d.value === "Error") d.value = "";
+      d.value += ch;
+    }
+    function calcClear() { document.getElementById("calcDisplay").value = ""; }
+    function calcBack() { const d = document.getElementById("calcDisplay"); d.value = d.value.slice(0, -1); }
+    function calcEval() {
+      const d = document.getElementById("calcDisplay");
+      try {
+        const res = Function('"use strict";return (' + d.value.replace(/[^0-9+\-*/.]/g, '') + ')')();
+        d.value = Number.isFinite(res) ? String(res) : "Error";
+      } catch { d.value = "Error"; }
+    }
+    function saveNote() {
+      state.note = document.getElementById("quickNotepad").value;
+      localStorage.setItem(userKey("note"), state.note);
+      const st = document.getElementById("noteSavedStatus");
+      st.textContent = state.lang === "en" ? "Saved" : "Save ho gaya";
+    }
+
+    applyTheme();
     }
 
     function renderAvatar() {
@@ -691,7 +852,10 @@
       document.getElementById("activeUserLabel").textContent = state.user;
       document.getElementById("accUserTitle").textContent = state.user;
       state.entries = JSON.parse(localStorage.getItem(userKey("entries")) || "[]");
+      state.udhar = JSON.parse(localStorage.getItem(userKey("udhar")) || "[]");
+      state.note = localStorage.getItem(userKey("note")) || "";
       state.budget = Number(localStorage.getItem(userKey("budget")) || 15000);
+      const np = document.getElementById("quickNotepad"); if (np) np.value = state.note;
       state.avatar = localStorage.getItem(userKey("avatar")) || "";
       renderAvatar();
       render();
@@ -699,6 +863,7 @@
 
     function saveData() {
       localStorage.setItem(userKey("entries"), JSON.stringify(state.entries));
+      localStorage.setItem(userKey("udhar"), JSON.stringify(state.udhar));
       localStorage.setItem(userKey("budget"), String(state.budget));
     }
 
@@ -865,11 +1030,7 @@
       document.getElementById("budgetSub").textContent = `${pct}% (${fmt(state.budget)})`;
       document.getElementById("setBudgetText").textContent = fmt(state.budget);
 
-      // Home Recent List (top 5)
-      const recentEl = document.getElementById("recentList");
-      recentEl.innerHTML = monthEntries.length
-        ? monthEntries.slice(0, 5).map(entryCardHTML).join("")
-        : `<div class="empty">${state.lang === "en" ? "No entries yet. Tap + to add." : "Koi entry nahi hai. Niche + daba kar jodein."}</div>`;
+      renderUdhar();
 
       // History Filtered List
       const q = document.getElementById("searchInput").value.toLowerCase();
@@ -900,7 +1061,7 @@
       document.getElementById("summaryReport").innerHTML = `
         <div class="rep-row"><span>${state.lang === "en" ? "Total Income" : "Kul Aamdani"}</span><b class="val-green">${fmt(inc)}</b></div>
         <div class="rep-row"><span>${state.lang === "en" ? "Total Expense" : "Kul Kharcha"}</span><b class="val-red">${fmt(exp)}</b></div>
-        <div class="rep-row"><span>${state.lang === "en" ? "Net Profit / Balance" : "Bachat (Balance)"}</span><b>${fmt(inc - exp)}</b></div>
+        <div class="rep-row"><span>${state.lang === "en" ? "Net Balance" : "Bachat (Balance)"}</span><b>${fmt(inc - exp)}</b></div>
       `;
 
       const byCat = {}, byMode = {};
@@ -922,7 +1083,7 @@
     }
 
     function getBackupPayload() {
-      return JSON.stringify({ user: state.user, budget: state.budget, entries: state.entries, avatar: state.avatar, exportedAt: new Date().toISOString() }, null, 2);
+      return JSON.stringify({ user: state.user, budget: state.budget, entries: state.entries, udhar: state.udhar, note: state.note, avatar: state.avatar, exportedAt: new Date().toISOString() }, null, 2);
     }
 
     function downloadBackup() {
@@ -959,6 +1120,8 @@
           const data = JSON.parse(e.target.result);
           if (Array.isArray(data.entries)) {
             state.entries = data.entries;
+            if (Array.isArray(data.udhar)) state.udhar = data.udhar;
+            if (typeof data.note === "string") { state.note = data.note; localStorage.setItem(userKey("note"), state.note); const np = document.getElementById("quickNotepad"); if (np) np.value = state.note; }
             if (data.budget) state.budget = Number(data.budget);
             if (data.avatar) { state.avatar = data.avatar; localStorage.setItem(userKey("avatar"), state.avatar); renderAvatar(); }
             saveData(); render();
@@ -973,6 +1136,88 @@
       if (confirm(state.lang === "en" ? "Delete all entries permanently?" : "Sabhi entries hamesha ke liye hatayein?")) {
         state.entries = []; saveData(); render();
       }
+    }
+
+
+    /* --- UDHAR TRACKER --- */
+    function setUdharType(t) {
+      state.udharType = t;
+      document.getElementById("uBtnLena").className = "type-btn" + (t === "lena" ? " active-inc" : "");
+      document.getElementById("uBtnDena").className = "type-btn" + (t === "dena" ? " active-exp" : "");
+    }
+    function openUdharModal() {
+      document.getElementById("uName").value = "";
+      document.getElementById("uAmount").value = "";
+      document.getElementById("uNote").value = "";
+      setUdharType("lena");
+      document.getElementById("udharModalBackdrop").classList.add("open");
+    }
+    function closeUdharModal() { document.getElementById("udharModalBackdrop").classList.remove("open"); }
+    function saveUdhar() {
+      const name = document.getElementById("uName").value.trim();
+      const amount = Number(document.getElementById("uAmount").value);
+      const note = document.getElementById("uNote").value.trim();
+      if (!name || !amount || amount <= 0) { alert(state.lang === "en" ? "Enter name and amount!" : "Naam aur sahi rakam dalein!"); return; }
+      state.udhar.unshift({ id: Date.now(), type: state.udharType, name, amount, note, date: new Date().toISOString().split("T")[0] });
+      saveData(); closeUdharModal(); renderUdhar();
+    }
+    function deleteUdhar(id) {
+      if (confirm(state.lang === "en" ? "Mark settled & remove?" : "Hisab poora hua? Isse hatayein?")) {
+        state.udhar = state.udhar.filter(u => u.id !== id);
+        saveData(); renderUdhar();
+      }
+    }
+    function renderUdhar() {
+      const lena = state.udhar.filter(u => u.type === "lena").reduce((s, u) => s + u.amount, 0);
+      const dena = state.udhar.filter(u => u.type === "dena").reduce((s, u) => s + u.amount, 0);
+      document.getElementById("udharLenaTotal").textContent = fmt(lena);
+      document.getElementById("udharDenaTotal").textContent = fmt(dena);
+      const el = document.getElementById("udharList");
+      el.innerHTML = state.udhar.length ? state.udhar.map(u => `
+        <div class="entry-item" style="box-shadow:none;padding:10px 11px;margin-bottom:6px;">
+          <div class="entry-left">
+            <div class="entry-title">${u.name}</div>
+            <div class="entry-sub">${u.type === 'lena' ? (state.lang==='en'?'You will get':'Lena hai') : (state.lang==='en'?'You will give':'Dena hai')}${u.note ? ' • ' + u.note : ''} • ${u.date}</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amt ${u.type === 'lena' ? 'val-green' : 'val-red'}">${fmt(u.amount)}</div>
+            <button class="edit-btn" onclick="deleteUdhar(${u.id})">✓</button>
+          </div>
+        </div>
+      `).join("") : `<div class="empty" style="padding:14px 6px;">${state.lang === "en" ? "No pending udhar." : "Koi udhar baaki nahi hai."}</div>`;
+    }
+
+    /* --- MINI CALCULATOR & NOTEPAD --- */
+    function switchTool(t) {
+      const isCalc = t === "calc";
+      document.getElementById("calcBox").classList.toggle("hidden", !isCalc);
+      document.getElementById("noteBox").classList.toggle("hidden", isCalc);
+      const cBtn = document.getElementById("toolCalcBtn");
+      const nBtn = document.getElementById("toolNoteBtn");
+      cBtn.style.background = isCalc ? "var(--primary)" : "var(--surface)";
+      cBtn.style.color = isCalc ? "#fff" : "var(--text)";
+      nBtn.style.background = !isCalc ? "var(--primary)" : "var(--surface)";
+      nBtn.style.color = !isCalc ? "#fff" : "var(--text)";
+    }
+    function calcPress(ch) {
+      const d = document.getElementById("calcDisplay");
+      if (d.value === "Error") d.value = "";
+      d.value += ch;
+    }
+    function calcClear() { document.getElementById("calcDisplay").value = ""; }
+    function calcBack() { const d = document.getElementById("calcDisplay"); d.value = d.value.slice(0, -1); }
+    function calcEval() {
+      const d = document.getElementById("calcDisplay");
+      try {
+        const res = Function('"use strict";return (' + d.value.replace(/[^0-9+\-*/.]/g, '') + ')')();
+        d.value = Number.isFinite(res) ? String(res) : "Error";
+      } catch { d.value = "Error"; }
+    }
+    function saveNote() {
+      state.note = document.getElementById("quickNotepad").value;
+      localStorage.setItem(userKey("note"), state.note);
+      const st = document.getElementById("noteSavedStatus");
+      st.textContent = state.lang === "en" ? "Saved" : "Save ho gaya";
     }
 
     applyTheme();
