@@ -1,1450 +1,559 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KharchaBook Pro</title>
-  <meta name="theme-color" content="#0f766e" />
+  <title>MeraKhata - Digital Ledger</title>
+  <meta name="theme-color" content="#0b4f9c" />
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-hover: #0d5c56;
-      --bg: #f1f5f9;
+      --primary: #0b4f9c;
+      --primary-light: #e6f0fa;
+      --bg: #f3f5f8;
       --card: #ffffff;
-      --surface: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --danger-bg: #fee2e2;
-      --success: #16a34a;
-      --success-bg: #dcfce7;
-      --warning: #d97706;
-      --warning-bg: #fef3c7;
-      --radius: 16px;
-      --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --shadow: 0 2px 10px rgba(0,0,0,0.06);
     }
-
     body.dark {
-      --bg: #0b1120;
-      --card: #111827;
-      --surface: #1e293b;
+      --bg: #0f172a;
+      --card: #1e293b;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --border: #1e293b;
-      --danger-bg: rgba(220, 38, 38, 0.18);
-      --success-bg: rgba(22, 163, 74, 0.18);
-      --warning-bg: rgba(217, 119, 6, 0.18);
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --border: #334155;
+      --primary-light: rgba(59,130,246,0.18);
+      --red-bg: rgba(220,38,38,0.2);
+      --green-bg: rgba(22,163,74,0.2);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 92px; transition: background 0.2s, color 0.2s; }
-
-    /* Auth Screen */
-    .auth-screen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 200;
-      display: flex; align-items: center; justify-content: center; padding: 18px;
-    }
-    .auth-card {
-      width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 22px; padding: 26px 22px; box-shadow: var(--shadow); text-align: center;
-    }
-    .auth-logo {
-      width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 12px;
-      background: linear-gradient(135deg, #0d9488, #0f766e);
-      color: #fff; display: grid; place-items: center; font-size: 26px; font-weight: 800;
-    }
-    .auth-card h1 { font-size: 22px; margin-bottom: 6px; }
-    .auth-card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
-    .auth-note { font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.4; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 78px; }
 
     /* Header */
-    .app-header {
-      background: var(--card); padding: 12px 16px; display: flex; align-items: center;
-      justify-content: space-between; border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 40; gap: 8px;
-    }
-    .brand { display: flex; align-items: center; gap: 9px; }
-    .brand-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #0d9488, #0f766e);
-      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 17px;
-      overflow: hidden;
-    }
-    .brand-icon img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-title { font-weight: 700; font-size: 16px; }
-    .header-actions { display: flex; align-items: center; gap: 6px; }
-    .month-picker {
-      display: flex; align-items: center; gap: 4px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px; font-size: 12px; font-weight: 600;
-    }
-    .month-btn { background: none; border: none; font-size: 16px; cursor: pointer; color: var(--text); padding: 0 3px; }
-    .icon-btn {
-      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); cursor: pointer; display: grid; place-items: center; font-size: 15px;
-    }
-
-    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
-
-    /* Summary Cards */
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 14px; }
-    .stat-card {
-      background: var(--card); border-radius: var(--radius); padding: 13px;
-      box-shadow: var(--shadow); border: 1px solid var(--border);
-    }
-    .stat-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .stat-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    .stat-badge {
-      width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center;
-      font-size: 12px; font-weight: 700;
-    }
-    .bg-red { background: var(--danger-bg); color: var(--danger); }
-    .bg-yellow { background: var(--warning-bg); color: var(--warning); }
-    .bg-green { background: var(--success-bg); color: var(--success); }
-    .stat-val { font-size: 20px; font-weight: 800; margin-bottom: 3px; }
-    .val-red { color: var(--danger); }
-    .val-green { color: var(--success); }
-    .stat-sub { font-size: 11px; color: var(--muted); }
-    .edit-budget { color: var(--primary); font-weight: 700; cursor: pointer; font-size: 11px; border: none; background: none; }
-    .progress-bar { width: 100%; height: 6px; background: var(--surface); border-radius: 99px; margin-top: 6px; overflow: hidden; border: 1px solid var(--border); }
-    .progress-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s; }
-
-    /* Cards & Filters */
-    .section-card {
-      background: var(--card); border-radius: var(--radius); padding: 14px;
-      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 14px;
-    }
-    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .section-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-
-    .search-box { position: relative; margin-bottom: 10px; }
-    .search-box input { padding-left: 34px; padding-right: 32px; }
-    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--muted); }
-    .clear-search {
-      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; font-size: 16px; color: var(--muted); cursor: pointer; display: none;
-    }
-    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .input, .select {
-      width: 100%; padding: 9.5px 11px; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 13px; background: var(--surface); color: var(--text); outline: none;
-    }
-    .input:focus, .select:focus { border-color: var(--primary); }
-
-    .list-meta { display: flex; justify-content: space-between; align-items: center; margin: 10px 2px 8px; font-size: 12px; color: var(--muted); }
-    .entry-item {
+    .header {
+      background: var(--primary); color: #fff; padding: 14px 16px;
       display: flex; align-items: center; justify-content: space-between;
-      background: var(--card); padding: 12px 13px; border-radius: 14px;
-      border: 1px solid var(--border); margin-bottom: 8px; box-shadow: var(--shadow);
+      position: sticky; top: 0; z-index: 40;
     }
-    .entry-left { display: flex; flex-direction: column; gap: 3px; }
-    .entry-title { font-size: 14px; font-weight: 600; }
-    .entry-sub { font-size: 11px; color: var(--muted); }
-    .entry-right { text-align: right; display: flex; align-items: center; gap: 6px; }
-    .entry-amt { font-size: 15px; font-weight: 800; margin-right: 4px; }
-    .edit-btn { background: var(--surface); color: var(--primary); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-    .del-btn { background: var(--danger-bg); color: var(--danger); border: none; border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .empty { text-align: center; padding: 28px 10px; color: var(--muted); font-size: 13px; }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .back-btn { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding-right: 6px; }
+    .biz-name { font-size: 17px; font-weight: 700; }
+    .biz-sub { font-size: 11px; opacity: 0.85; }
+    .icon-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; width: 34px; height: 34px; border-radius: 10px; font-size: 15px; cursor: pointer; }
 
-    /* Reports / Profit */
-    .rep-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-    .rep-row:last-child { border-bottom: none; }
-    .pdf-btn {
-      width: 100%; padding: 11px; background: var(--primary); color: #fff; border: none;
-      border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 12px;
+    /* Summary Bar */
+    .summary-wrap { background: var(--primary); padding: 0 14px 16px; }
+    .summary-card {
+      background: var(--card); border-radius: 14px; padding: 14px;
+      display: grid; grid-template-columns: 1fr 1fr; text-align: center;
+      box-shadow: var(--shadow); position: relative;
     }
+    .summary-card::after {
+      content: ""; position: absolute; left: 50%; top: 18%; bottom: 18%;
+      width: 1px; background: var(--border);
+    }
+    .sum-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .sum-val { font-size: 20px; font-weight: 800; }
+    .c-red { color: var(--red); }
+    .c-green { color: var(--green); }
 
-    /* Settings & Profile */
-    .profile-card { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+    .container { max-width: 640px; margin: 0 auto; padding: 12px 14px; }
+
+    /* Search */
+    .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .input, .select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--card); color: var(--text); font-size: 14px; outline: none;
+    }
+    .input:focus { border-color: var(--primary); }
+
+    /* Customer Card */
+    .party-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center;
+      justify-content: space-between; cursor: pointer; box-shadow: var(--shadow);
+    }
+    .party-left { display: flex; align-items: center; gap: 12px; }
     .avatar {
-      width: 64px; height: 64px; border-radius: 50%; background: var(--surface);
-      border: 2px solid var(--primary); display: grid; place-items: center; font-size: 24px;
-      font-weight: 800; color: var(--primary); overflow: hidden; flex-shrink: 0;
+      width: 42px; height: 42px; border-radius: 50%; background: var(--primary-light);
+      color: var(--primary); font-weight: 800; font-size: 16px;
+      display: grid; place-items: center; flex-shrink: 0;
     }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .setting-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid var(--border); gap: 10px;
-    }
-    .setting-row:last-child { border-bottom: none; }
-    .setting-info b { font-size: 14px; display: block; }
-    .setting-info span { font-size: 11.5px; color: var(--muted); }
-    .btn-outline {
-      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .btn-danger {
-      padding: 8px 12px; border-radius: 10px; border: none;
-      background: var(--danger-bg); color: var(--danger); font-size: 12px; font-weight: 700; cursor: pointer;
+    .party-name { font-size: 15px; font-weight: 700; }
+    .party-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .party-right { text-align: right; }
+    .party-bal { font-size: 16px; font-weight: 800; }
+    .party-tag { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+
+    /* Floating Add Button */
+    .fab {
+      position: fixed; right: 18px; bottom: 78px;
+      background: var(--primary); color: #fff; border: none;
+      padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 700;
+      box-shadow: 0 6px 18px rgba(11,79,156,0.35); cursor: pointer; z-index: 35;
     }
 
-    /* Bottom Navigation (Instagram Style) */
+    /* Customer Detail Actions */
+    .action-strip {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px;
+    }
+    .strip-btn {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 6px; font-size: 12px; font-weight: 700; color: var(--text);
+      cursor: pointer; text-align: center;
+    }
+    .tx-row {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 13px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .tx-note { font-size: 13.5px; font-weight: 600; }
+    .tx-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .tx-amts { display: flex; align-items: center; gap: 10px; }
+    .tx-amt-box { text-align: right; font-weight: 800; font-size: 15px; }
+    .del-btn { background: var(--red-bg); color: var(--red); border: none; border-radius: 6px; padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* Bottom Give / Got Bar */
+    .ledger-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--border); padding: 10px 14px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; z-index: 60;
+    }
+    .btn-gave {
+      background: var(--red); color: #fff; border: none; border-radius: 10px;
+      padding: 13px; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .btn-got {
+      background: var(--green); color: #fff; border: none; border-radius: 10px;
+      padding: 13px; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Bottom Nav */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      position: fixed; bottom: 0; left: 0; right: 0; height: 62px;
       background: var(--card); border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-around;
-      z-index: 60; padding-bottom: env(safe-area-inset-bottom);
+      display: flex; justify-content: space-around; align-items: center; z-index: 50;
     }
     .nav-item {
       flex: 1; background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; font-size: 10.5px; font-weight: 600; cursor: pointer; height: 100%;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 600; cursor: pointer;
     }
-    .nav-item .nav-icon { font-size: 20px; line-height: 1; }
     .nav-item.active { color: var(--primary); }
-    .nav-add-btn {
-      width: 46px; height: 46px; border-radius: 14px; background: var(--primary);
-      color: #fff; border: none; font-size: 26px; display: grid; place-items: center;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.35); cursor: pointer;
-    }
+    .nav-icon { font-size: 19px; }
 
     /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
       display: none; align-items: flex-end; justify-content: center; z-index: 100;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
     .modal {
       background: var(--card); width: 100%; max-width: 640px;
-      border-radius: 22px 22px 0 0; padding: 18px; max-height: 92vh; overflow-y: auto;
+      border-radius: 20px 20px 0 0; padding: 18px;
     }
-    .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .type-btn {
-      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
-      font-weight: 700; font-size: 13px; cursor: pointer; background: var(--surface); color: var(--text);
-    }
-    .type-btn.active-exp { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
-    .type-btn.active-inc { background: var(--success-bg); color: var(--success); border-color: var(--success); }
-    .form-group { margin-bottom: 10px; text-align: left; }
-    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    .save-btn {
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 17px; font-weight: 700; }
+    .fg { margin-bottom: 10px; }
+    .fl { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .btn-primary {
       width: 100%; padding: 12px; background: var(--primary); color: #fff;
-      border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px;
+      border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 4px;
     }
+    .setting-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .setting-row:last-child { border-bottom: none; }
+    .btn-sm { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 600; font-size: 12px; cursor: pointer; }
+    .empty { text-align: center; padding: 30px 10px; color: var(--muted); font-size: 13.5px; }
     .hidden { display: none !important; }
 
-    /* Print / PDF */
     @media print {
-      .app-header, .bottom-nav, .edit-btn, .del-btn, .pdf-btn, .no-print { display: none !important; }
+      .header, .bottom-nav, .ledger-bar, .fab, .action-strip, .del-btn, .search-row { display: none !important; }
       body { background: #fff !important; color: #000 !important; padding: 0; }
-      .section-card, .stat-card, .entry-item { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
     }
   </style>
 </head>
 <body>
 
-  <!-- LOGIN SCREEN -->
-  <div class="auth-screen" id="authScreen">
-    <div class="auth-card">
-      <div class="auth-logo">₹</div>
-      <h1 data-i18n="auth_title">KharchaBook Login</h1>
-      <p data-i18n="auth_sub">Apna account banayein ya login karein taaki purana hisab kitab mil sake.</p>
-      <div class="form-group">
-        <label class="form-label" data-i18n="lbl_username">Username / Mobile Number</label>
-        <input type="text" class="input" id="loginUser" placeholder="e.g. anshul123" />
+  <!-- MAIN HEADER -->
+  <header class="header" id="mainHeader">
+    <div class="header-left">
+      <button class="back-btn hidden" id="backBtn" onclick="goHome()">‹</button>
+      <div>
+        <div class="biz-name" id="headerTitle">MeraKhata</div>
+        <div class="biz-sub" id="headerSub">Digital Ledger Book</div>
       </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="lbl_pin">4-Digit PIN / Password</label>
-        <input type="password" class="input" id="loginPin" placeholder="••••" />
+    </div>
+    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+  </header>
+
+  <!-- CUSTOMERS SUMMARY -->
+  <div class="summary-wrap" id="summaryWrap">
+    <div class="summary-card">
+      <div>
+        <div class="sum-label" id="lblWillGive">You will give</div>
+        <div class="sum-val c-red" id="totalGive">₹0</div>
       </div>
-      <button class="save-btn" onclick="handleLogin()" data-i18n="btn_login">Login / Account Banayein</button>
-      <div class="auth-note" data-i18n="auth_note">
-        Data is device par surakshit rehta hai. Backup & Restore ke liye Settings mein Google Drive ya Mobile Folder use karein.
+      <div>
+        <div class="sum-label" id="lblWillGet">You will get</div>
+        <div class="sum-val c-green" id="totalGet">₹0</div>
       </div>
     </div>
   </div>
 
-  <!-- HEADER -->
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-icon" id="headerAvatar">₹</div>
-      <div>
-        <div class="brand-title">KharchaBook</div>
-        <div style="font-size:10px;color:var(--muted);" id="activeUserLabel">User</div>
-      </div>
-    </div>
-    <div class="header-actions">
-      <div class="month-picker">
-        <button class="month-btn" onclick="changeMonth(-1)">‹</button>
-        <span id="monthLabel">Dec 2026</span>
-        <button class="month-btn" onclick="changeMonth(1)">›</button>
-      </div>
-      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Theme">🌙</button>
-    </div>
-  </header>
-
   <main class="container">
-
-    <!-- HOME / HISAB VIEW -->
-    <div id="homeView">
-      <div class="grid-2">
-        <div class="stat-card">
-          <div class="stat-head">
-            <span class="stat-label" data-i18n="card_today_exp">Aaj ka Kharcha</span>
-            <span class="stat-badge bg-red">₹</span>
-          </div>
-          <div class="stat-val val-red" id="todayExp">₹0</div>
-          <div class="stat-sub" id="todayIncSub">Aaj Aaya: ₹0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-head">
-            <span class="stat-label" data-i18n="card_month_inc">Mahine ki Aamdani</span>
-            <span class="stat-badge bg-green">↗</span>
-          </div>
-          <div class="stat-val val-green" id="monthInc">₹0</div>
-          <div class="stat-sub" id="monthIncCount">0 entries</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-head">
-            <span class="stat-label" data-i18n="card_month_exp">Mahine ka Kharcha</span>
-            <span class="stat-badge bg-yellow">↘</span>
-          </div>
-          <div class="stat-val val-red" id="monthExp">₹0</div>
-          <div class="stat-sub" id="avgDay">Avg ₹0 / din</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-head">
-            <span class="stat-label" data-i18n="card_balance">Bachat (Balance)</span>
-            <button class="edit-budget" onclick="editBudget()" data-i18n="btn_budget">Budget</button>
-          </div>
-          <div class="stat-val" id="balanceVal">₹0</div>
-          <div class="progress-bar"><div class="progress-fill" id="budgetBar" style="width:0%"></div></div>
-          <div class="stat-sub" id="budgetSub" style="margin-top:4px;">0% budget use</div>
-        </div>
+    <!-- TAB 1: PARTIES (CUSTOMERS / SUPPLIERS) -->
+    <div id="partiesView">
+      <div class="search-row">
+        <input type="text" class="input" id="searchParty" placeholder="Search customer..." oninput="renderParties()" />
       </div>
-
-      <!-- SALARY ATTENDANCE OPTION CARD -->
-      <div class="section-card" onclick="switchTab('attendance')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div style="width:42px;height:42px;border-radius:12px;background:var(--success-bg);color:var(--success);display:grid;place-items:center;font-size:20px;flex-shrink:0;">🗓️</div>
-          <div>
-            <div style="font-size:15px;font-weight:700;" data-i18n="sal_att_title">Salary Attendance</div>
-            <div style="font-size:11.5px;color:var(--muted);" id="homeAttSub">Duty, Absent/Present, OT & Salary Calculation</div>
-          </div>
-        </div>
-        <span style="font-size:20px;color:var(--muted);font-weight:700;">›</span>
-      </div>
-
-      <!-- 1. UDHAR / LENA-DENA TRACKER -->
-      <div class="section-card">
-        <div class="section-head">
-          <span class="section-title" data-i18n="udhar_title">Udhar / Lena-Dena Tracker</span>
-          <button class="edit-budget" onclick="openUdharModal()" data-i18n="btn_add_udhar">+ Jodein</button>
-        </div>
-        <div class="grid-2" style="margin-bottom:10px;">
-          <div style="background:var(--success-bg);padding:9px 11px;border-radius:12px;">
-            <div style="font-size:11px;color:var(--success);font-weight:700;" data-i18n="udhar_lena">Lena Hai (You'll Get)</div>
-            <div style="font-size:17px;font-weight:800;color:var(--success);" id="udharLenaTotal">₹0</div>
-          </div>
-          <div style="background:var(--danger-bg);padding:9px 11px;border-radius:12px;">
-            <div style="font-size:11px;color:var(--danger);font-weight:700;" data-i18n="udhar_dena">Dena Hai (You'll Give)</div>
-            <div style="font-size:17px;font-weight:800;color:var(--danger);" id="udharDenaTotal">₹0</div>
-          </div>
-        </div>
-        <div id="udharList"></div>
-      </div>
-
-      <!-- 6. MINI CALCULATOR & QUICK NOTEPAD -->
-      <div class="section-card">
-        <div class="section-head">
-          <span class="section-title" data-i18n="tools_title">Mini Calculator & Notepad</span>
-        </div>
-        <div class="type-toggle" style="margin-bottom:10px;">
-          <button class="type-btn active-exp" id="toolCalcBtn" onclick="switchTool('calc')" style="background:var(--primary);color:#fff;border-color:var(--primary);" data-i18n="tool_calc">Calculator</button>
-          <button class="type-btn" id="toolNoteBtn" onclick="switchTool('note')" data-i18n="tool_note">Quick Note</button>
-        </div>
-        <div id="calcBox">
-          <input type="text" class="input" id="calcDisplay" readonly placeholder="0" style="text-align:right;font-size:20px;font-weight:700;margin-bottom:8px;" />
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
-            <button class="btn-outline" onclick="calcPress('7')">7</button>
-            <button class="btn-outline" onclick="calcPress('8')">8</button>
-            <button class="btn-outline" onclick="calcPress('9')">9</button>
-            <button class="btn-outline" style="color:var(--danger);" onclick="calcClear()">C</button>
-            <button class="btn-outline" onclick="calcPress('4')">4</button>
-            <button class="btn-outline" onclick="calcPress('5')">5</button>
-            <button class="btn-outline" onclick="calcPress('6')">6</button>
-            <button class="btn-outline" onclick="calcPress('/')">÷</button>
-            <button class="btn-outline" onclick="calcPress('1')">1</button>
-            <button class="btn-outline" onclick="calcPress('2')">2</button>
-            <button class="btn-outline" onclick="calcPress('3')">3</button>
-            <button class="btn-outline" onclick="calcPress('*')">×</button>
-            <button class="btn-outline" onclick="calcPress('0')">0</button>
-            <button class="btn-outline" onclick="calcPress('.')">.</button>
-            <button class="btn-outline" style="background:var(--primary);color:#fff;" onclick="calcEval()">=</button>
-            <button class="btn-outline" onclick="calcPress('+')">+</button>
-            <button class="btn-outline" style="grid-column:span 2;" onclick="calcBack()">⌫</button>
-            <button class="btn-outline" style="grid-column:span 2;" onclick="calcPress('-')">−</button>
-          </div>
-        </div>
-        <div id="noteBox" class="hidden">
-          <textarea class="input" id="quickNotepad" rows="4" placeholder="Rough hisab ya zaroori baat yahan likhein..." oninput="saveNote()"></textarea>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;text-align:right;" id="noteSavedStatus">Auto-saved</div>
-        </div>
-      </div>
+      <div id="partyList"></div>
     </div>
 
-    <!-- HISTORY & SEARCH VIEW -->
-    <div id="historyView" class="hidden">
-      <div class="section-card no-print">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input type="text" class="input" id="searchInput" placeholder="Search note, category, UPI..." oninput="onSearchInput()" />
-          <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()">×</button>
+    <!-- CUSTOMER DETAIL LEDGER -->
+    <div id="detailView" class="hidden">
+      <div class="summary-card" style="margin-bottom:12px;">
+        <div>
+          <div class="sum-label">Net Balance</div>
+          <div class="sum-val" id="custBal">₹0</div>
         </div>
-        <div class="filter-grid">
-          <select class="select" id="typeFilter" onchange="render()">
-            <option value="all" data-i18n="opt_all_type">Sabhi Type</option>
-            <option value="expense" data-i18n="opt_exp">Sirf Kharcha</option>
-            <option value="income" data-i18n="opt_inc">Sirf Aamdani</option>
-          </select>
-          <select class="select" id="catFilter" onchange="render()"></select>
+        <div>
+          <div class="sum-label">Status</div>
+          <div class="sum-val" id="custStatus" style="font-size:15px;padding-top:4px;">Settled</div>
         </div>
       </div>
-
-      <div class="list-meta">
-        <span id="entryCount">0 entries</span>
-        <span id="filteredSum">Net: ₹0</span>
+      <div class="action-strip">
+        <button class="strip-btn" onclick="sendWhatsApp()">💬 Remind</button>
+        <button class="strip-btn" onclick="callCustomer()">📞 Call</button>
+        <button class="strip-btn" onclick="window.print()">📄 PDF</button>
       </div>
-      <div id="entryList"></div>
+      <div id="txList"></div>
     </div>
 
-    <!-- PROFIT / REPORTS VIEW -->
-    <div id="profitView" class="hidden">
-      <button class="pdf-btn no-print" onclick="downloadPDF()" data-i18n="btn_pdf_report">📄 Report PDF Download Karein</button>
-      <div class="section-card">
-        <div class="section-head"><span class="section-title" data-i18n="rep_summary">Monthly Report / Summary</span></div>
-        <div id="summaryReport"></div>
+    <!-- TAB 2: CASHBOOK -->
+    <div id="cashbookView" class="hidden">
+      <div class="summary-card" style="margin-bottom:12px;">
+        <div>
+          <div class="sum-label">Cash In</div>
+          <div class="sum-val c-green" id="cbIn">₹0</div>
+        </div>
+        <div>
+          <div class="sum-label">Cash Out</div>
+          <div class="sum-val c-red" id="cbOut">₹0</div>
+        </div>
       </div>
-      <div class="section-card">
-        <div class="section-head"><span class="section-title" data-i18n="rep_cat">Category-wise Kharcha</span></div>
-        <div id="catReport"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <button class="btn-got" onclick="openCashModal('in')">+ CASH IN</button>
+        <button class="btn-gave" onclick="openCashModal('out')">− CASH OUT</button>
       </div>
-      <div class="section-card">
-        <div class="section-head"><span class="section-title" data-i18n="rep_mode">Payment Mode Summary</span></div>
-        <div id="modeReport"></div>
-      </div>
+      <div id="cbList"></div>
     </div>
 
-    <!-- SALARY ATTENDANCE VIEW -->
-    <div id="attendanceView" class="hidden">
-      <div class="section-card">
-        <div class="section-head">
-          <span class="section-title" data-i18n="sal_att_title">Salary Attendance</span>
-          <button class="edit-budget" onclick="switchTab('home')" data-i18n="btn_back">‹ Wapas</button>
-        </div>
-
-        <!-- Salary & OT Settings -->
-        <div class="grid-2" style="margin-bottom:10px;">
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" data-i18n="lbl_monthly_sal">Monthly Salary (₹)</label>
-            <input type="number" class="input" id="attMonthlySalary" placeholder="15000" oninput="saveAttSettings()" />
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" data-i18n="lbl_ot_rate">OT Rate / Hour (₹)</label>
-            <input type="number" class="input" id="attOtRate" placeholder="100" oninput="saveAttSettings()" />
-          </div>
-        </div>
-
-        <!-- Calculated Summary -->
-        <div class="grid-2" style="margin-bottom:10px;">
-          <div style="background:var(--success-bg);padding:10px 12px;border-radius:12px;">
-            <div style="font-size:11px;color:var(--success);font-weight:700;" data-i18n="lbl_present_days">Present / Half-Day</div>
-            <div style="font-size:17px;font-weight:800;color:var(--success);" id="attPresentCount">0 / 0</div>
-          </div>
-          <div style="background:var(--danger-bg);padding:10px 12px;border-radius:12px;">
-            <div style="font-size:11px;color:var(--danger);font-weight:700;" data-i18n="lbl_absent_days">Absent Days</div>
-            <div style="font-size:17px;font-weight:800;color:var(--danger);" id="attAbsentCount">0</div>
-          </div>
-        </div>
-
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;">
-          <div class="rep-row" style="padding:5px 0;">
-            <span data-i18n="lbl_per_day">Per Day Salary</span>
-            <b id="attPerDay">₹0</b>
-          </div>
-          <div class="rep-row" style="padding:5px 0;">
-            <span data-i18n="lbl_duty_amt">Duty Salary</span>
-            <b class="val-green" id="attDutySalary">₹0</b>
-          </div>
-          <div class="rep-row" style="padding:5px 0;">
-            <span data-i18n="lbl_ot_total">Total OT (<span id="attTotalOtHrs">0</span> hrs)</span>
-            <b style="color:var(--warning);" id="attOtSalary">₹0</b>
-          </div>
-          <div class="rep-row" style="padding:8px 0 2px;font-size:15px;">
-            <b data-i18n="lbl_est_salary">Total Earned Salary</b>
-            <b class="val-green" id="attNetSalary">₹0</b>
-          </div>
-        </div>
-      </div>
-
-      <!-- Daily Attendance Entry Form -->
-      <div class="section-card">
-        <div class="section-head">
-          <span class="section-title" data-i18n="lbl_mark_duty">Roz ki Duty / Attendance Lagayein</span>
-        </div>
-        <div class="grid-2" style="margin-bottom:10px;">
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" data-i18n="lbl_date">Tarikh (Date)</label>
-            <input type="date" class="input" id="attDate" />
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label class="form-label" data-i18n="lbl_ot_hrs">OT Hours</label>
-            <input type="number" step="0.5" min="0" class="input" id="attOtHrs" placeholder="0" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" data-i18n="lbl_status">Status</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
-            <button type="button" class="type-btn active-inc" id="attBtnP" onclick="setAttStatus('P')" data-i18n="status_p">Present</button>
-            <button type="button" class="type-btn" id="attBtnA" onclick="setAttStatus('A')" data-i18n="status_a">Absent</button>
-            <button type="button" class="type-btn" id="attBtnH" onclick="setAttStatus('H')" data-i18n="status_h">Half Day</button>
-          </div>
-        </div>
-        <button class="save-btn" onclick="saveAttendance()" data-i18n="btn_save_att">Duty Save Karein</button>
-      </div>
-
-      <!-- Attendance Day & Date List -->
-      <div class="section-card">
-        <div class="section-head">
-          <span class="section-title" data-i18n="lbl_att_list">Is Mahine ka Attendance Record</span>
-          <span style="font-size:11px;color:var(--muted);" id="attMonthTag"></span>
-        </div>
-        <div id="attList"></div>
-      </div>
-    </div>
-
-    <!-- SETTINGS & PROFILE VIEW -->
-    <div id="settingsView" class="hidden">
-      <div class="section-card">
-        <div class="profile-card">
-          <div class="avatar" id="profileAvatar">₹</div>
-          <div style="flex:1;">
-            <b id="accUserTitle" style="font-size:16px;display:block;">User</b>
-            <span style="font-size:12px;color:var(--muted);" data-i18n="profile_sub">Apni profile photo lagayein</span>
-            <div style="margin-top:8px;">
-              <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="uploadProfilePhoto(event)" />
-              <button class="btn-outline" onclick="document.getElementById('photoInput').click()" data-i18n="btn_add_photo">📷 Photo Add / Change</button>
-            </div>
-          </div>
-        </div>
-
+    <!-- TAB 3: MORE / SETTINGS -->
+    <div id="moreView" class="hidden">
+      <div class="setting-card">
         <div class="setting-row">
-          <div class="setting-info">
-            <b data-i18n="set_lang_t">Language (Bhasha)</b>
-            <span data-i18n="set_lang_d">English, Hinglish ya Hindi chunein</span>
-          </div>
-          <select class="select" style="width:125px;" id="langSelect" onchange="changeLanguage(this.value)">
-            <option value="hinglish">Hinglish</option>
+          <b>Business Name</b>
+          <button class="btn-sm" onclick="editBizName()">Edit</button>
+        </div>
+        <div class="setting-row">
+          <b>Language</b>
+          <select class="select" style="width:120px;" id="langSelect" onchange="changeLang(this.value)">
             <option value="en">English</option>
-            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="hinglish">Hinglish</option>
+            <option value="hi">हिन्दी</option>
           </select>
         </div>
         <div class="setting-row">
-          <div class="setting-info">
-            <b data-i18n="set_theme_t">Theme Mode</b>
-            <span data-i18n="set_theme_d">Light ya Dark mode badlein</span>
-          </div>
-          <button class="btn-outline" onclick="toggleTheme()" id="themeToggleBtn">Dark Mode</button>
-        </div>
-        <div class="setting-row">
-          <div class="setting-info">
-            <b data-i18n="set_budget_t">Monthly Budget</b>
-            <span id="setBudgetText">₹15,000</span>
-          </div>
-          <button class="btn-outline" onclick="editBudget()" data-i18n="btn_edit">Badlein</button>
+          <b>Dark Mode</b>
+          <button class="btn-sm" onclick="toggleTheme()">Toggle</button>
         </div>
       </div>
-
-      <div class="section-card">
-        <div class="section-head"><span class="section-title" data-i18n="set_backup">Backup & Restore</span></div>
+      <div class="setting-card">
         <div class="setting-row">
-          <div class="setting-info">
-            <b data-i18n="set_gd_t">Google Drive Backup</b>
-            <span data-i18n="set_gd_d">File save karein aur Drive mein upload/share karein</span>
-          </div>
-          <button class="btn-outline" onclick="backupToGoogleDrive()">☁ Drive</button>
+          <b>Backup Data (JSON)</b>
+          <button class="btn-sm" onclick="downloadBackup()">⬇ Save</button>
         </div>
         <div class="setting-row">
-          <div class="setting-info">
-            <b data-i18n="set_exp_t">Mobile Folder Backup</b>
-            <span data-i18n="set_exp_d">Phone storage mein JSON file save karein</span>
-          </div>
-          <button class="btn-outline" onclick="downloadBackup()">⬇ Save File</button>
-        </div>
-        <div class="setting-row">
-          <div class="setting-info">
-            <b data-i18n="set_imp_t">Restore Backup</b>
-            <span data-i18n="set_imp_d">Mobile folder ya Drive se JSON file chunein</span>
-          </div>
-          <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="restoreBackup(event)" />
-          <button class="btn-outline" onclick="document.getElementById('restoreInput').click()">⬆ Restore</button>
-        </div>
-      </div>
-
-      <div class="section-card">
-        <div class="section-head"><span class="section-title" data-i18n="set_account">Account</span></div>
-        <div class="setting-row">
-          <div class="setting-info">
-            <b data-i18n="btn_logout">Logout</b>
-            <span data-i18n="set_logout_d">Doosre account se login karein</span>
-          </div>
-          <button class="btn-danger" onclick="logout()" data-i18n="btn_logout">Logout</button>
-        </div>
-        <div class="setting-row">
-          <div class="setting-info">
-            <b data-i18n="set_clear_t">Reset All Data</b>
-            <span data-i18n="set_clear_d">Is account ki sabhi entries hatayein</span>
-          </div>
-          <button class="btn-danger" onclick="clearAllData()" data-i18n="btn_clear">Clear</button>
+          <b>Restore Backup</b>
+          <input type="file" id="restoreFile" accept=".json,application/json,*/*" style="display:none" onchange="restoreBackup(event)" />
+          <button class="btn-sm" onclick="document.getElementById('restoreFile').click()">⬆ Restore</button>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- INSTAGRAM STYLE BOTTOM NAVIGATION -->
-  <nav class="bottom-nav no-print">
-    <button class="nav-item active" id="navHome" onclick="switchTab('home')">
-      <span class="nav-icon">🏠</span>
-      <span data-i18n="nav_home">Home</span>
+  <button class="fab" id="addPartyFab" onclick="openPartyModal()">+ Add Customer</button>
+
+  <!-- CUSTOMER LEDGER BOTTOM BAR -->
+  <div class="ledger-bar hidden" id="ledgerBar">
+    <button class="btn-gave" onclick="openTxModal('gave')">YOU GAVE ₹</button>
+    <button class="btn-got" onclick="openTxModal('got')">YOU GOT ₹</button>
+  </div>
+
+  <!-- MAIN BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" id="navParties" onclick="switchTab('parties')">
+      <span class="nav-icon">📒</span><span>Parties</span>
     </button>
-    <button class="nav-item" id="navHistory" onclick="switchTab('history')">
-      <span class="nav-icon">📜</span>
-      <span data-i18n="nav_history">History</span>
+    <button class="nav-item" id="navCashbook" onclick="switchTab('cashbook')">
+      <span class="nav-icon">💵</span><span>Cashbook</span>
     </button>
-    <button class="nav-add-btn" onclick="openModal()" title="Add">+</button>
-    <button class="nav-item" id="navProfit" onclick="switchTab('profit')">
-      <span class="nav-icon">📊</span>
-      <span data-i18n="nav_profit">Report</span>
-    </button>
-    <button class="nav-item" id="navSettings" onclick="switchTab('settings')">
-      <span class="nav-icon">⚙️</span>
-      <span data-i18n="nav_settings">Settings</span>
+    <button class="nav-item" id="navMore" onclick="switchTab('more')">
+      <span class="nav-icon">⚙️</span><span>More</span>
     </button>
   </nav>
 
-  <!-- ADD / EDIT ENTRY MODAL -->
-  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <!-- ADD CUSTOMER MODAL -->
+  <div class="modal-bg" id="partyModal" onclick="if(event.target===this) closeModal('partyModal')">
     <div class="modal">
-      <div class="modal-title">
-        <span id="modalTitleText" data-i18n="modal_add">Nayi Entry Jodein</span>
-        <button onclick="closeModal()" style="border:none;background:none;font-size:22px;cursor:pointer;color:var(--text);">×</button>
-      </div>
-      <div class="type-toggle">
-        <button class="type-btn active-exp" id="btnExp" onclick="setType('expense')" data-i18n="opt_exp_btn">Kharcha (-)</button>
-        <button class="type-btn" id="btnInc" onclick="setType('income')" data-i18n="opt_inc_btn">Aamdani (+)</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="lbl_amount">Rakam (₹)</label>
-        <input type="number" class="input" id="mAmount" placeholder="150" />
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="lbl_note">Kiska / Note</label>
-        <input type="text" class="input" id="mNote" placeholder="Sabzi, Chai, Salary..." />
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="lbl_cat">Category</label>
-        <select class="select" id="mCat"></select>
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="lbl_mode">Payment Mode</label>
-        <select class="select" id="mMode">
-          <option value="UPI">UPI</option>
-          <option value="Cash">Cash</option>
-          <option value="Card/Bank">Card/Bank</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="lbl_date">Tarikh (Date)</label>
-        <input type="date" class="input" id="mDate" />
-      </div>
-      <button class="save-btn" onclick="saveEntry()" data-i18n="btn_save">Save Entry</button>
+      <div class="modal-head"><span>Add Customer</span><button onclick="closeModal('partyModal')" style="border:none;background:none;font-size:22px;">×</button></div>
+      <div class="fg"><label class="fl">Customer Name</label><input class="input" id="pName" placeholder="e.g. Rahul Kumar" /></div>
+      <div class="fg"><label class="fl">Mobile Number (for WhatsApp)</label><input class="input" id="pPhone" type="tel" placeholder="e.g. 9876543210" /></div>
+      <button class="btn-primary" onclick="saveParty()">Save Customer</button>
     </div>
   </div>
 
-  <!-- ADD UDHAR MODAL -->
-  <div class="modal-backdrop" id="udharModalBackdrop" onclick="if(event.target===this) closeUdharModal()">
+  <!-- ADD TRANSACTION MODAL -->
+  <div class="modal-bg" id="txModal" onclick="if(event.target===this) closeModal('txModal')">
     <div class="modal">
-      <div class="modal-title">
-        <span data-i18n="udhar_modal_title">Udhar Entry Jodein</span>
-        <button onclick="closeUdharModal()" style="border:none;background:none;font-size:22px;cursor:pointer;color:var(--text);">×</button>
-      </div>
-      <div class="type-toggle">
-        <button class="type-btn active-inc" id="uBtnLena" onclick="setUdharType('lena')" data-i18n="udhar_lena_btn">Lena Hai (+)</button>
-        <button class="type-btn" id="uBtnDena" onclick="setUdharType('dena')" data-i18n="udhar_dena_btn">Dena Hai (-)</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="udhar_person">Naam (Person Name)</label>
-        <input type="text" class="input" id="uName" placeholder="e.g. Rahul, Rohit..." />
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="lbl_amount">Rakam (₹)</label>
-        <input type="number" class="input" id="uAmount" placeholder="500" />
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="lbl_note">Note (Optional)</label>
-        <input type="text" class="input" id="uNote" placeholder="e.g. Lunch, Rent..." />
-      </div>
-      <button class="save-btn" onclick="saveUdhar()" data-i18n="btn_save">Save Entry</button>
+      <div class="modal-head"><span id="txModalTitle">Add Entry</span><button onclick="closeModal('txModal')" style="border:none;background:none;font-size:22px;">×</button></div>
+      <div class="fg"><label class="fl">Amount (₹)</label><input class="input" id="txAmt" type="number" placeholder="500" /></div>
+      <div class="fg"><label class="fl">Details / Note</label><input class="input" id="txNote" placeholder="e.g. Milk, Rent, Payment" /></div>
+      <div class="fg"><label class="fl">Date</label><input class="input" id="txDate" type="date" /></div>
+      <button class="btn-primary" onclick="saveTx()">Save Entry</button>
+    </div>
+  </div>
+
+  <!-- CASHBOOK MODAL -->
+  <div class="modal-bg" id="cashModal" onclick="if(event.target===this) closeModal('cashModal')">
+    <div class="modal">
+      <div class="modal-head"><span id="cbModalTitle">Cash Entry</span><button onclick="closeModal('cashModal')" style="border:none;background:none;font-size:22px;">×</button></div>
+      <div class="fg"><label class="fl">Amount (₹)</label><input class="input" id="cbAmt" type="number" placeholder="200" /></div>
+      <div class="fg"><label class="fl">Note</label><input class="input" id="cbNote" placeholder="e.g. Sale, Tea, Fuel" /></div>
+      <button class="btn-primary" onclick="saveCash()">Save</button>
     </div>
   </div>
 
   <script>
-    const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    const CATEGORIES = [
-      "Khana-Peena", "Ration/Kirana", "Safar/Travel", "Bills/Recharge",
-      "Shopping", "Health/Medical", "Rent/Room", "Education",
-      "Family/Gift", "Salary/Aamdani", "Business/Side Income", "Other"
-    ];
+    let data = JSON.parse(localStorage.getItem("merakhata_v1") || JSON.stringify({
+      bizName: "MeraKhata", lang: "en", theme: "light",
+      parties: [], txs: [], cashbook: []
+    }));
+    let activePartyId = null, txType = "gave", cbType = "in";
 
-    const I18N = {
-      hinglish: {
-        auth_title: "KharchaBook Login", auth_sub: "Apna account banayein ya login karein taaki purana hisab kitab mil sake.",
-        lbl_username: "Username / Mobile Number", lbl_pin: "4-Digit PIN / Password",
-        btn_login: "Login / Account Banayein",
-        auth_note: "Data is device par surakshit rehta hai. Backup & Restore ke liye Settings mein Google Drive ya Mobile Folder use karein.",
-        nav_home: "Home", nav_history: "History", nav_profit: "Report", nav_settings: "Settings",
-        card_today_exp: "Aaj ka Kharcha", card_month_inc: "Mahine ki Aamdani",
-        card_month_exp: "Mahine ka Kharcha", card_balance: "Bachat (Balance)",
-        btn_budget: "Budget", udhar_title: "Udhar / Lena-Dena Tracker", btn_add_udhar: "+ Jodein", udhar_lena: "Lena Hai (You'll Get)", udhar_dena: "Dena Hai (You'll Give)", tools_title: "Mini Calculator & Notepad", tool_calc: "Calculator", tool_note: "Quick Note", udhar_modal_title: "Udhar Entry Jodein", udhar_lena_btn: "Lena Hai (+)", udhar_dena_btn: "Dena Hai (-)", udhar_person: "Naam (Person Name)",
-        opt_all_type: "Sabhi Type", opt_exp: "Sirf Kharcha", opt_inc: "Sirf Aamdani",
-        btn_pdf_report: "📄 Report PDF Download Karein",
-        rep_summary: "Monthly Report / Summary", rep_cat: "Category-wise Kharcha", rep_mode: "Payment Mode Summary",
-        profile_sub: "Apni profile photo lagayein", btn_add_photo: "📷 Photo Add / Change",
-        set_lang_t: "Language (Bhasha)", set_lang_d: "English, Hinglish ya Hindi chunein",
-        set_theme_t: "Theme Mode", set_theme_d: "Light ya Dark mode badlein",
-        set_budget_t: "Monthly Budget", btn_edit: "Badlein", set_backup: "Backup & Restore",
-        set_gd_t: "Google Drive Backup", set_gd_d: "File save karein aur Drive mein upload/share karein",
-        set_exp_t: "Mobile Folder Backup", set_exp_d: "Phone storage mein JSON file save karein",
-        set_imp_t: "Restore Backup", set_imp_d: "Mobile folder ya Drive se JSON file chunein",
-        set_account: "Account", set_logout_d: "Doosre account se login karein", btn_logout: "Logout",
-        set_clear_t: "Reset All Data", set_clear_d: "Is account ki sabhi entries hatayein", btn_clear: "Clear",
-        modal_add: "Nayi Entry Jodein", modal_edit: "Entry Edit Karein",
-        opt_exp_btn: "Kharcha (-)", opt_inc_btn: "Aamdani (+)",
-        lbl_amount: "Rakam (₹)", lbl_note: "Kiska / Note", lbl_cat: "Category",
-        lbl_mode: "Payment Mode", lbl_date: "Tarikh (Date)", btn_save: "Save Entry",
-        all_cats: "Saari Categories", edit_lbl: "Edit", sal_att_title: "Salary Attendance", btn_back: "‹ Wapas", lbl_monthly_sal: "Monthly Salary (₹)", lbl_ot_rate: "OT Rate / Hour (₹)", lbl_present_days: "Present / Half-Day", lbl_absent_days: "Absent Days", lbl_per_day: "Per Day Salary", lbl_duty_amt: "Duty Salary", lbl_ot_total: "Total OT", lbl_est_salary: "Total Earned Salary", lbl_mark_duty: "Roz ki Duty / Attendance Lagayein", lbl_ot_hrs: "OT Hours", lbl_status: "Status", status_p: "Present", status_a: "Absent", status_h: "Half Day", btn_save_att: "Duty Save Karein", lbl_att_list: "Is Mahine ka Attendance Record"
-      },
-      en: {
-        auth_title: "KharchaBook Login", auth_sub: "Sign in or create an account to view your records.",
-        lbl_username: "Username / Mobile Number", lbl_pin: "4-Digit PIN / Password",
-        btn_login: "Login / Create Account",
-        auth_note: "Data is stored safely on this device. Use Google Drive or Mobile Folder in Settings for backup & restore.",
-        nav_home: "Home", nav_history: "History", nav_profit: "Report", nav_settings: "Settings",
-        card_today_exp: "Today's Expense", card_month_inc: "Monthly Income",
-        card_month_exp: "Monthly Expense", card_balance: "Net Balance",
-        btn_budget: "Budget", udhar_title: "Udhar / Credit-Debit Tracker", btn_add_udhar: "+ Add", udhar_lena: "You'll Get (Lena)", udhar_dena: "You'll Give (Dena)", tools_title: "Mini Calculator & Notepad", tool_calc: "Calculator", tool_note: "Quick Note", udhar_modal_title: "Add Udhar Entry", udhar_lena_btn: "You'll Get (+)", udhar_dena_btn: "You'll Give (-)", udhar_person: "Person Name",
-        opt_all_type: "All Types", opt_exp: "Expense Only", opt_inc: "Income Only",
-        btn_pdf_report: "📄 Download PDF Report",
-        rep_summary: "Monthly Report / Summary", rep_cat: "Category-wise Expense", rep_mode: "Payment Mode Summary",
-        profile_sub: "Add your profile photo", btn_add_photo: "📷 Add / Change Photo",
-        set_lang_t: "Language", set_lang_d: "Choose English, Hinglish, or Hindi",
-        set_theme_t: "Theme Mode", set_theme_d: "Switch Light or Dark theme",
-        set_budget_t: "Monthly Budget", btn_edit: "Edit", set_backup: "Backup & Restore",
-        set_gd_t: "Google Drive Backup", set_gd_d: "Save file and upload/share to Drive",
-        set_exp_t: "Mobile Folder Backup", set_exp_d: "Save JSON backup file on phone",
-        set_imp_t: "Restore Backup", set_imp_d: "Choose JSON file from phone or Drive",
-        set_account: "Account", set_logout_d: "Switch to another account", btn_logout: "Logout",
-        set_clear_t: "Reset All Data", set_clear_d: "Delete all entries for this account", btn_clear: "Clear",
-        modal_add: "Add New Entry", modal_edit: "Edit Entry",
-        opt_exp_btn: "Expense (-)", opt_inc_btn: "Income (+)",
-        lbl_amount: "Amount (₹)", lbl_note: "Note / Title", lbl_cat: "Category",
-        lbl_mode: "Payment Mode", lbl_date: "Date", btn_save: "Save Entry",
-        all_cats: "All Categories", edit_lbl: "Edit", sal_att_title: "Salary Attendance", btn_back: "‹ Back", lbl_monthly_sal: "Monthly Salary (₹)", lbl_ot_rate: "OT Rate / Hour (₹)", lbl_present_days: "Present / Half-Day", lbl_absent_days: "Absent Days", lbl_per_day: "Per Day Salary", lbl_duty_amt: "Duty Salary", lbl_ot_total: "Total OT", lbl_est_salary: "Total Earned Salary", lbl_mark_duty: "Mark Daily Duty / Attendance", lbl_ot_hrs: "OT Hours", lbl_status: "Status", status_p: "Present", status_a: "Absent", status_h: "Half Day", btn_save_att: "Save Duty", lbl_att_list: "Monthly Attendance Record"
-      },
-      hi: {
-        auth_title: "खर्चाबुक लॉगिन", auth_sub: "अपना अकाउंट बनाएं या लॉगिन करें ताकि पुराना हिसाब किताब मिल सके।",
-        lbl_username: "यूज़रनेम / मोबाइल नंबर", lbl_pin: "4-अंकों का पिन / पासवर्ड",
-        btn_login: "लॉगिन / अकाउंट बनाएं",
-        auth_note: "डेटा इस डिवाइस पर सुरक्षित रहता है। बैकअप और रिस्टोर के लिए सेटिंग्स में Google Drive या मोबाइल फ़ोल्डर चुनें।",
-        nav_home: "होम", nav_history: "हिस्ट्री", nav_profit: "रिपोर्ट", nav_settings: "सेटिंग्स",
-        card_today_exp: "आज का खर्चा", card_month_inc: "महीने की आमदनी",
-        card_month_exp: "महीने का खर्चा", card_balance: "बचत (बैलेंस)",
-        btn_budget: "बजट", udhar_title: "उधार / लेना-देना ट्रैकर", btn_add_udhar: "+ जोड़ें", udhar_lena: "लेना है (मिलेगा)", udhar_dena: "देना है (बकाया)", tools_title: "मिनी कैलकुलेटर और नोटपैड", tool_calc: "कैलकुलेटर", tool_note: "क्विक नोट", udhar_modal_title: "उधार एंट्री जोड़ें", udhar_lena_btn: "लेना है (+)", udhar_dena_btn: "देना है (-)", udhar_person: "व्यक्ति का नाम",
-        opt_all_type: "सभी प्रकार", opt_exp: "सिर्फ़ खर्चा", opt_inc: "सिर्फ़ आमदनी",
-        btn_pdf_report: "📄 रिपोर्ट PDF डाउनलोड करें",
-        rep_summary: "मासिक रिपोर्ट / सारांश", rep_cat: "कैटेगरी के अनुसार खर्चा", rep_mode: "पेमेंट मोड सारांश",
-        profile_sub: "अपनी प्रोफ़ाइल फ़ोटो लगाएं", btn_add_photo: "📷 फ़ोटो जोड़ें / बदलें",
-        set_lang_t: "भाषा (Language)", set_lang_d: "अंग्रेज़ी, हिंग्लिश या हिन्दी चुनें",
-        set_theme_t: "थीम मोड", set_theme_d: "लाइट या डार्क मोड बदलें",
-        set_budget_t: "मासिक बजट", btn_edit: "बदलें", set_backup: "बैकअप और रिस्टोर",
-        set_gd_t: "Google Drive बैकअप", set_gd_d: "फ़ाइल सेव करके Drive में अपलोड/शेयर करें",
-        set_exp_t: "मोबाइल फ़ोल्डर बैकअप", set_exp_d: "फ़ोन स्टोरेज में JSON फ़ाइल सेव करें",
-        set_imp_t: "बैकअप रिस्टोर करें", set_imp_d: "मोबाइल फ़ोल्डर या Drive से JSON फ़ाइल चुनें",
-        set_account: "अकाउंट", set_logout_d: "दूसरे अकाउंट से लॉगिन करें", btn_logout: "लॉगआउट",
-        set_clear_t: "सारा डेटा हटाएं", set_clear_d: "इस अकाउंट की सभी एंट्री हटाएं", btn_clear: "साफ़ करें",
-        modal_add: "नई एंट्री जोड़ें", modal_edit: "एंट्री बदलें",
-        opt_exp_btn: "खर्चा (-)", opt_inc_btn: "आमदनी (+)",
-        lbl_amount: "रकम (₹)", lbl_note: "किसका / नोट", lbl_cat: "कैटेगरी",
-        lbl_mode: "पेमेंट मोड", lbl_date: "तारीख़", btn_save: "एंट्री सेव करें",
-        all_cats: "सभी कैटेगरी", edit_lbl: "बदलें", sal_att_title: "सैलरी अटेंडेंस", btn_back: "‹ वापस", lbl_monthly_sal: "मासिक सैलरी (₹)", lbl_ot_rate: "ओटी रेट / घंटा (₹)", lbl_present_days: "प्रेज़ेंट / हाफ़-डे", lbl_absent_days: "एब्सेंट दिन", lbl_per_day: "प्रति दिन सैलरी", lbl_duty_amt: "ड्यूटी सैलरी", lbl_ot_total: "कुल ओटी", lbl_est_salary: "कुल बनी हुई सैलरी", lbl_mark_duty: "रोज़ की ड्यूटी / अटेंडेंस लगाएं", lbl_ot_hrs: "ओटी घंटे", lbl_status: "स्टेटस", status_p: "प्रेज़ेंट", status_a: "एब्सेंट", status_h: "हाफ़ डे", btn_save_att: "ड्यूटी सेव करें", lbl_att_list: "इस महीने का अटेंडेंस रिकॉर्ड"
-      }
-    };
-
-    let state = {
-      user: localStorage.getItem("kb_active_user") || "",
-      lang: localStorage.getItem("kb_lang") || "hinglish",
-      theme: localStorage.getItem("kb_theme") || "light",
-      entries: [],
-      udhar: [],
-      note: "",
-      udharType: "lena",
-      attendance: [],
-      monthlySalary: 0,
-      otRate: 0,
-      attStatus: "P",
-      budget: 15000,
-      avatar: "",
-      viewDate: new Date(),
-      modalType: "expense",
-      editingId: null
-    };
-
-    function userKey(suffix) { return `kb_u_${state.user}_${suffix}`; }
-
-    function populateCategories() {
-      const catFilter = document.getElementById("catFilter");
-      const mCat = document.getElementById("mCat");
-      const dict = I18N[state.lang];
-      catFilter.innerHTML = `<option value="all">${dict.all_cats}</option>` + CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
-      mCat.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
-    }
-
-    function applyI18n() {
-      const dict = I18N[state.lang];
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const k = el.getAttribute("data-i18n");
-        if (dict[k]) el.textContent = dict[k];
-      });
-      document.getElementById("langSelect").value = state.lang;
-      populateCategories();
-    }
-
-    function changeLanguage(l) {
-      state.lang = l;
-      localStorage.setItem("kb_lang", l);
-      applyI18n();
-      render();
-    }
+    function save() { localStorage.setItem("merakhata_v1", JSON.stringify(data)); }
+    function fmt(n) { return "₹" + Math.abs(Number(n||0)).toLocaleString("en-IN"); }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     function applyTheme() {
-      document.body.classList.toggle("dark", state.theme === "dark");
-      document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
-      document.getElementById("themeToggleBtn").textContent = state.theme === "dark" ? "Light Mode" : "Dark Mode";
+      document.body.classList.toggle("dark", data.theme === "dark");
+      document.getElementById("themeBtn").textContent = data.theme === "dark" ? "☀️" : "🌙";
+    }
+    function toggleTheme() { data.theme = data.theme === "dark" ? "light" : "dark"; save(); applyTheme(); }
+
+    function changeLang(l) {
+      data.lang = l; save();
+      document.getElementById("lblWillGive").textContent = l === "hi" ? "आप देंगे" : (l === "hinglish" ? "Aap Denge" : "You will give");
+      document.getElementById("lblWillGet").textContent = l === "hi" ? "आपको मिलेगा" : (l === "hinglish" ? "Aapko Milega" : "You will get");
+      renderParties();
     }
 
-    function toggleTheme() {
-      state.theme = state.theme === "dark" ? "light" : "dark";
-      localStorage.setItem("kb_theme", state.theme);
-  
-    /* --- UDHAR TRACKER --- */
-    function setUdharType(t) {
-      state.udharType = t;
-      document.getElementById("uBtnLena").className = "type-btn" + (t === "lena" ? " active-inc" : "");
-      document.getElementById("uBtnDena").className = "type-btn" + (t === "dena" ? " active-exp" : "");
-    }
-    function openUdharModal() {
-      document.getElementById("uName").value = "";
-      document.getElementById("uAmount").value = "";
-      document.getElementById("uNote").value = "";
-      setUdharType("lena");
-      document.getElementById("udharModalBackdrop").classList.add("open");
-    }
-    function closeUdharModal() { document.getElementById("udharModalBackdrop").classList.remove("open"); }
-    function saveUdhar() {
-      const name = document.getElementById("uName").value.trim();
-      const amount = Number(document.getElementById("uAmount").value);
-      const note = document.getElementById("uNote").value.trim();
-      if (!name || !amount || amount <= 0) { alert(state.lang === "en" ? "Enter name and amount!" : "Naam aur sahi rakam dalein!"); return; }
-      state.udhar.unshift({ id: Date.now(), type: state.udharType, name, amount, note, date: new Date().toISOString().split("T")[0] });
-      saveData(); closeUdharModal(); renderUdhar();
-    }
-    function deleteUdhar(id) {
-      if (confirm(state.lang === "en" ? "Mark settled & remove?" : "Hisab poora hua? Isse hatayein?")) {
-        state.udhar = state.udhar.filter(u => u.id !== id);
-        saveData(); renderUdhar();
-      }
-    }
-    function renderUdhar() {
-      const lena = state.udhar.filter(u => u.type === "lena").reduce((s, u) => s + u.amount, 0);
-      const dena = state.udhar.filter(u => u.type === "dena").reduce((s, u) => s + u.amount, 0);
-      document.getElementById("udharLenaTotal").textContent = fmt(lena);
-      document.getElementById("udharDenaTotal").textContent = fmt(dena);
-      const el = document.getElementById("udharList");
-      el.innerHTML = state.udhar.length ? state.udhar.map(u => `
-        <div class="entry-item" style="box-shadow:none;padding:10px 11px;margin-bottom:6px;">
-          <div class="entry-left">
-            <div class="entry-title">${u.name}</div>
-            <div class="entry-sub">${u.type === 'lena' ? (state.lang==='en'?'You will get':'Lena hai') : (state.lang==='en'?'You will give':'Dena hai')}${u.note ? ' • ' + u.note : ''} • ${u.date}</div>
-          </div>
-          <div class="entry-right">
-            <div class="entry-amt ${u.type === 'lena' ? 'val-green' : 'val-red'}">${fmt(u.amount)}</div>
-            <button class="edit-btn" onclick="deleteUdhar(${u.id})">✓</button>
-          </div>
-        </div>
-      `).join("") : `<div class="empty" style="padding:14px 6px;">${state.lang === "en" ? "No pending udhar." : "Koi udhar baaki nahi hai."}</div>`;
-    }
-
-    /* --- MINI CALCULATOR & NOTEPAD --- */
-    function switchTool(t) {
-      const isCalc = t === "calc";
-      document.getElementById("calcBox").classList.toggle("hidden", !isCalc);
-      document.getElementById("noteBox").classList.toggle("hidden", isCalc);
-      const cBtn = document.getElementById("toolCalcBtn");
-      const nBtn = document.getElementById("toolNoteBtn");
-      cBtn.style.background = isCalc ? "var(--primary)" : "var(--surface)";
-      cBtn.style.color = isCalc ? "#fff" : "var(--text)";
-      nBtn.style.background = !isCalc ? "var(--primary)" : "var(--surface)";
-      nBtn.style.color = !isCalc ? "#fff" : "var(--text)";
-    }
-    function calcPress(ch) {
-      const d = document.getElementById("calcDisplay");
-      if (d.value === "Error") d.value = "";
-      d.value += ch;
-    }
-    function calcClear() { document.getElementById("calcDisplay").value = ""; }
-    function calcBack() { const d = document.getElementById("calcDisplay"); d.value = d.value.slice(0, -1); }
-    function calcEval() {
-      const d = document.getElementById("calcDisplay");
-      try {
-        const res = Function('"use strict";return (' + d.value.replace(/[^0-9+\-*/.]/g, '') + ')')();
-        d.value = Number.isFinite(res) ? String(res) : "Error";
-      } catch { d.value = "Error"; }
-    }
-    function saveNote() {
-      state.note = document.getElementById("quickNotepad").value;
-      localStorage.setItem(userKey("note"), state.note);
-      const st = document.getElementById("noteSavedStatus");
-      st.textContent = state.lang === "en" ? "Saved" : "Save ho gaya";
-    }
-
-
-    /* --- SALARY ATTENDANCE --- */
-    function setAttStatus(st) {
-      state.attStatus = st;
-      document.getElementById("attBtnP").className = "type-btn" + (st === "P" ? " active-inc" : "");
-      document.getElementById("attBtnA").className = "type-btn" + (st === "A" ? " active-exp" : "");
-      document.getElementById("attBtnH").className = "type-btn" + (st === "H" ? " active-exp" : "");
-      if (st === "H") {
-        document.getElementById("attBtnH").style.background = "var(--warning-bg)";
-        document.getElementById("attBtnH").style.color = "var(--warning)";
-        document.getElementById("attBtnH").style.borderColor = "var(--warning)";
-      } else {
-        document.getElementById("attBtnH").style.background = "";
-        document.getElementById("attBtnH").style.color = "";
-        document.getElementById("attBtnH").style.borderColor = "";
-      }
-    }
-
-    function saveAttSettings() {
-      state.monthlySalary = Number(document.getElementById("attMonthlySalary").value || 0);
-      state.otRate = Number(document.getElementById("attOtRate").value || 0);
-      saveData();
-      renderAttendance();
-    }
-
-    function saveAttendance() {
-      const date = document.getElementById("attDate").value || new Date().toISOString().split("T")[0];
-      const otHrs = Number(document.getElementById("attOtHrs").value || 0);
-      const existingIdx = state.attendance.findIndex(a => a.date === date);
-      const rec = { id: Date.now(), date, status: state.attStatus, otHrs: state.attStatus === "A" ? 0 : otHrs };
-      if (existingIdx !== -1) state.attendance[existingIdx] = rec;
-      else state.attendance.unshift(rec);
-      document.getElementById("attOtHrs").value = "";
-      saveData();
-      renderAttendance();
-    }
-
-    function deleteAttendance(date) {
-      if (confirm(state.lang === "en" ? "Delete this attendance?" : "Ye attendance hatayein?")) {
-        state.attendance = state.attendance.filter(a => a.date !== date);
-        saveData();
-        renderAttendance();
-      }
-    }
-
-    function renderAttendance() {
-      const y = state.viewDate.getFullYear();
-      const m = state.viewDate.getMonth();
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
-      const tag = document.getElementById("attMonthTag");
-      if (tag) tag.textContent = `${MONTHS[m]} ${y}`;
-
-      const list = state.attendance.filter(a => {
-        const d = new Date(a.date);
-        return d.getFullYear() === y && d.getMonth() === m;
-      }).sort((a, b) => new Date(b.date) - new Date(a.date));
-
-      const pCount = list.filter(a => a.status === "P").length;
-      const hCount = list.filter(a => a.status === "H").length;
-      const aCount = list.filter(a => a.status === "A").length;
-      const totalOt = list.reduce((s, a) => s + Number(a.otHrs || 0), 0);
-
-      const perDay = state.monthlySalary > 0 ? state.monthlySalary / daysInMonth : 0;
-      const dutyDays = pCount + (hCount * 0.5);
-      const dutySalary = Math.round(dutyDays * perDay);
-      const otSalary = Math.round(totalOt * state.otRate);
-      const totalSalary = dutySalary + otSalary;
-
-      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      setTxt("attPresentCount", `${pCount} / ${hCount}`);
-      setTxt("attAbsentCount", String(aCount));
-      setTxt("attPerDay", fmt(Math.round(perDay)));
-      setTxt("attDutySalary", fmt(dutySalary));
-      setTxt("attTotalOtHrs", String(totalOt));
-      setTxt("attOtSalary", fmt(otSalary));
-      setTxt("attNetSalary", fmt(totalSalary));
-      setTxt("homeAttSub", `${pCount}P • ${aCount}A • ${totalOt}h OT • ${fmt(totalSalary)}`);
-
-      const DAY_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-      const el = document.getElementById("attList");
-      if (!el) return;
-      el.innerHTML = list.length ? list.map(a => {
-        const dObj = new Date(a.date);
-        const dayName = DAY_NAMES[dObj.getDay()];
-        const stLabel = a.status === "P" ? "Present" : (a.status === "H" ? "Half Day" : "Absent");
-        const stColor = a.status === "P" ? "val-green" : (a.status === "H" ? "" : "val-red");
-        const otAmt = Math.round(Number(a.otHrs || 0) * state.otRate);
-        return `
-          <div class="entry-item" style="box-shadow:none;padding:10px 11px;margin-bottom:6px;">
-            <div class="entry-left">
-              <div class="entry-title">${a.date} (${dayName})</div>
-              <div class="entry-sub">${stLabel}${a.otHrs > 0 ? ' • OT: ' + a.otHrs + ' hrs (' + fmt(otAmt) + ')' : ''}</div>
-            </div>
-            <div class="entry-right">
-              <div class="entry-amt ${stColor}" style="${a.status==='H'?'color:var(--warning);':''}">${stLabel}</div>
-              <button class="del-btn" onclick="deleteAttendance('${a.date}')">×</button>
-            </div>
-          </div>
-        `;
-      }).join("") : `<div class="empty" style="padding:14px 6px;">${state.lang === "en" ? "No attendance marked for this month." : "Is mahine ki koi attendance nahi lagi hai."}</div>`;
-    }
-
-    applyTheme();
-    }
-
-    function renderAvatar() {
-      const pEl = document.getElementById("profileAvatar");
-      const hEl = document.getElementById("headerAvatar");
-      if (state.avatar) {
-        pEl.innerHTML = `<img src="${state.avatar}" alt="Profile" />`;
-        hEl.innerHTML = `<img src="${state.avatar}" alt="Profile" />`;
-      } else {
-        const init = state.user ? state.user[0].toUpperCase() : "₹";
-        pEl.textContent = init;
-        hEl.textContent = "₹";
-      }
-    }
-
-    function uploadProfilePhoto(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        state.avatar = e.target.result;
-        localStorage.setItem(userKey("avatar"), state.avatar);
-        renderAvatar();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function loadUserData() {
-      if (!state.user) {
-        document.getElementById("authScreen").classList.remove("hidden");
-        return;
-      }
-      document.getElementById("authScreen").classList.add("hidden");
-      document.getElementById("activeUserLabel").textContent = state.user;
-      document.getElementById("accUserTitle").textContent = state.user;
-      state.entries = JSON.parse(localStorage.getItem(userKey("entries")) || "[]");
-      state.udhar = JSON.parse(localStorage.getItem(userKey("udhar")) || "[]");
-      state.attendance = JSON.parse(localStorage.getItem(userKey("attendance")) || "[]");
-      state.monthlySalary = Number(localStorage.getItem(userKey("monthlySalary")) || 0);
-      state.otRate = Number(localStorage.getItem(userKey("otRate")) || 0);
-      const msEl = document.getElementById("attMonthlySalary"); if (msEl) msEl.value = state.monthlySalary || "";
-      const orEl = document.getElementById("attOtRate"); if (orEl) orEl.value = state.otRate || "";
-      const adEl = document.getElementById("attDate"); if (adEl) adEl.value = new Date().toISOString().split("T")[0];
-      state.note = localStorage.getItem(userKey("note")) || "";
-      state.budget = Number(localStorage.getItem(userKey("budget")) || 15000);
-      const np = document.getElementById("quickNotepad"); if (np) np.value = state.note;
-      state.avatar = localStorage.getItem(userKey("avatar")) || "";
-      renderAvatar();
-      render();
-    }
-
-    function saveData() {
-      localStorage.setItem(userKey("entries"), JSON.stringify(state.entries));
-      localStorage.setItem(userKey("udhar"), JSON.stringify(state.udhar));
-      localStorage.setItem(userKey("attendance"), JSON.stringify(state.attendance));
-      localStorage.setItem(userKey("monthlySalary"), String(state.monthlySalary || 0));
-      localStorage.setItem(userKey("otRate"), String(state.otRate || 0));
-      localStorage.setItem(userKey("budget"), String(state.budget));
-    }
-
-    function handleLogin() {
-      const u = document.getElementById("loginUser").value.trim().toLowerCase();
-      const p = document.getElementById("loginPin").value.trim();
-      if (!u || p.length < 4) { alert(state.lang === "en" ? "Enter username and 4-digit PIN!" : "Username aur 4-digit PIN dalein!"); return; }
-      const savedPin = localStorage.getItem(`kb_pin_${u}`);
-      if (savedPin && savedPin !== p) { alert(state.lang === "en" ? "Incorrect PIN!" : "Galat PIN!"); return; }
-      localStorage.setItem(`kb_pin_${u}`, p);
-      state.user = u;
-      localStorage.setItem("kb_active_user", u);
-      loadUserData();
-    }
-
-    function logout() {
-      state.user = "";
-      localStorage.removeItem("kb_active_user");
-      document.getElementById("loginPin").value = "";
-      loadUserData();
-    }
-
-    function fmt(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
-
-    function changeMonth(delta) {
-      state.viewDate = new Date(state.viewDate.getFullYear(), state.viewDate.getMonth() + delta, 1);
-      render();
+    function editBizName() {
+      const n = prompt("Enter Business / Shop Name:", data.bizName);
+      if (n && n.trim()) { data.bizName = n.trim(); save(); document.getElementById("headerTitle").textContent = data.bizName; }
     }
 
     function switchTab(tab) {
-      ["home","history","profit","settings","attendance"].forEach(t => {
-        const v = document.getElementById(t + "View");
-        if (v) v.classList.toggle("hidden", t !== tab);
-        const n = document.getElementById("nav" + t.charAt(0).toUpperCase() + t.slice(1));
-        if (n) n.classList.toggle("active", t === tab);
+      activePartyId = null;
+      ["parties","detail","cashbook","more"].forEach(v => document.getElementById(v+"View").classList.add("hidden"));
+      document.getElementById(tab+"View").classList.remove("hidden");
+      ["Parties","Cashbook","More"].forEach(n => document.getElementById("nav"+n).classList.toggle("active", n.toLowerCase() === tab));
+      document.getElementById("backBtn").classList.add("hidden");
+      document.getElementById("summaryWrap").classList.toggle("hidden", tab !== "parties");
+      document.getElementById("addPartyFab").classList.toggle("hidden", tab !== "parties");
+      document.getElementById("ledgerBar").classList.add("hidden");
+      document.getElementById("bottomNav").classList.remove("hidden");
+      document.getElementById("headerTitle").textContent = data.bizName;
+      document.getElementById("headerSub").textContent = "Digital Ledger Book";
+      if (tab === "parties") renderParties();
+      if (tab === "cashbook") renderCashbook();
+    }
+
+    function partyBalance(pid) {
+      return data.txs.filter(t => t.pid === pid).reduce((s, t) => s + (t.type === "gave" ? t.amt : -t.amt), 0);
+    }
+
+    function renderParties() {
+      const q = (document.getElementById("searchParty").value || "").toLowerCase();
+      let tGet = 0, tGive = 0;
+      data.parties.forEach(p => {
+        const b = partyBalance(p.id);
+        if (b > 0) tGet += b; else if (b < 0) tGive += Math.abs(b);
       });
-      if (tab === "profit") renderReports();
-      if (tab === "attendance") renderAttendance();
+      document.getElementById("totalGet").textContent = fmt(tGet);
+      document.getElementById("totalGive").textContent = fmt(tGive);
+
+      const list = data.parties.filter(p => p.name.toLowerCase().includes(q));
+      const el = document.getElementById("partyList");
+      el.innerHTML = list.length ? list.map(p => {
+        const b = partyBalance(p.id);
+        const cls = b > 0 ? "c-green" : (b < 0 ? "c-red" : "");
+        const tag = b > 0 ? "You'll get" : (b < 0 ? "You'll give" : "Settled");
+        return `
+          <div class="party-item" onclick="openParty(${p.id})">
+            <div class="party-left">
+              <div class="avatar">${p.name[0].toUpperCase()}</div>
+              <div>
+                <div class="party-name">${p.name}</div>
+                <div class="party-sub">${p.phone || "No mobile"}</div>
+              </div>
+            </div>
+            <div class="party-right">
+              <div class="party-bal ${cls}">${fmt(b)}</div>
+              <div class="party-tag">${tag}</div>
+            </div>
+          </div>`;
+      }).join("") : `<div class="empty">No customers yet. Tap <b>+ Add Customer</b> to start!</div>`;
     }
 
-    function setType(t) {
-      state.modalType = t;
-      document.getElementById("btnExp").className = "type-btn" + (t === "expense" ? " active-exp" : "");
-      document.getElementById("btnInc").className = "type-btn" + (t === "income" ? " active-inc" : "");
-      if (t === "income" && !state.editingId) document.getElementById("mCat").value = "Salary/Aamdani";
+    function openPartyModal() {
+      document.getElementById("pName").value = "";
+      document.getElementById("pPhone").value = "";
+      openModal("partyModal");
+    }
+    function saveParty() {
+      const name = document.getElementById("pName").value.trim();
+      const phone = document.getElementById("pPhone").value.trim();
+      if (!name) return alert("Enter customer name!");
+      data.parties.unshift({ id: Date.now(), name, phone });
+      save(); closeModal("partyModal"); renderParties();
     }
 
-    function openModal(editId = null) {
-      const dict = I18N[state.lang];
-      state.editingId = editId;
-      if (editId) {
-        const e = state.entries.find(x => x.id === editId);
-        if (!e) return;
-        document.getElementById("modalTitleText").textContent = dict.modal_edit;
-        document.getElementById("mAmount").value = e.amount;
-        document.getElementById("mNote").value = e.note;
-        document.getElementById("mCat").value = e.category;
-        document.getElementById("mMode").value = e.mode;
-        document.getElementById("mDate").value = e.date;
-        setType(e.type);
-      } else {
-        document.getElementById("modalTitleText").textContent = dict.modal_add;
-        document.getElementById("mAmount").value = "";
-        document.getElementById("mNote").value = "";
-        document.getElementById("mDate").value = new Date().toISOString().split("T")[0];
-        setType("expense");
-      }
-      document.getElementById("modalBackdrop").classList.add("open");
+    function openParty(id) {
+      activePartyId = id;
+      const p = data.parties.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("partiesView").classList.add("hidden");
+      document.getElementById("summaryWrap").classList.add("hidden");
+      document.getElementById("addPartyFab").classList.add("hidden");
+      document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("detailView").classList.remove("hidden");
+      document.getElementById("ledgerBar").classList.remove("hidden");
+      document.getElementById("backBtn").classList.remove("hidden");
+      document.getElementById("headerTitle").textContent = p.name;
+      document.getElementById("headerSub").textContent = p.phone || "Customer Ledger";
+      renderDetail();
     }
+    function goHome() { switchTab("parties"); }
 
-    function closeModal() {
-      state.editingId = null;
-      document.getElementById("modalBackdrop").classList.remove("open");
-    }
+    function renderDetail() {
+      const b = partyBalance(activePartyId);
+      const balEl = document.getElementById("custBal");
+      balEl.textContent = fmt(b);
+      balEl.className = "sum-val " + (b > 0 ? "c-green" : (b < 0 ? "c-red" : ""));
+      document.getElementById("custStatus").textContent = b > 0 ? "You will get" : (b < 0 ? "You will give" : "Settled");
 
-    function saveEntry() {
-      const amount = Number(document.getElementById("mAmount").value);
-      const note = document.getElementById("mNote").value.trim() || (state.modalType === "expense" ? "Kharcha" : "Aamdani");
-      const category = document.getElementById("mCat").value;
-      const mode = document.getElementById("mMode").value;
-      const date = document.getElementById("mDate").value || new Date().toISOString().split("T")[0];
-      if (!amount || amount <= 0) { alert(state.lang === "en" ? "Enter a valid amount!" : "Sahi rakam dalein!"); return; }
-
-      if (state.editingId) {
-        const idx = state.entries.findIndex(e => e.id === state.editingId);
-        if (idx !== -1) state.entries[idx] = { id: state.editingId, type: state.modalType, amount, note, category, mode, date };
-      } else {
-        state.entries.unshift({ id: Date.now(), type: state.modalType, amount, note, category, mode, date });
-      }
-      saveData(); closeModal(); render();
-    }
-
-    function deleteEntry(id) {
-      if (confirm(state.lang === "en" ? "Delete this entry?" : "Ye entry hatayein?")) {
-        state.entries = state.entries.filter(e => e.id !== id);
-        saveData(); render();
-      }
-    }
-
-    function editBudget() {
-      const val = prompt(state.lang === "en" ? "Enter new Monthly Budget (₹):" : "Naya Monthly Budget (₹) dalein:", state.budget);
-      const num = Number(val);
-      if (num > 0) { state.budget = num; saveData(); render(); }
-    }
-
-    function onSearchInput() {
-      const v = document.getElementById("searchInput").value;
-      document.getElementById("clearSearchBtn").style.display = v ? "block" : "none";
-      render();
-    }
-
-    function clearSearch() {
-      document.getElementById("searchInput").value = "";
-      document.getElementById("clearSearchBtn").style.display = "none";
-      render();
-    }
-
-    function getMonthEntries() {
-      const y = state.viewDate.getFullYear(), m = state.viewDate.getMonth();
-      return state.entries.filter(e => {
-        const d = new Date(e.date);
-        return d.getFullYear() === y && d.getMonth() === m;
-      });
-    }
-
-    function entryCardHTML(e) {
-      const dict = I18N[state.lang];
-      return `
-        <div class="entry-item">
-          <div class="entry-left">
-            <div class="entry-title">${e.note}</div>
-            <div class="entry-sub">${e.category} • ${e.mode} • ${e.date}</div>
+      const txs = data.txs.filter(t => t.pid === activePartyId).sort((a,b) => b.id - a.id);
+      document.getElementById("txList").innerHTML = txs.length ? txs.map(t => `
+        <div class="tx-row">
+          <div>
+            <div class="tx-note">${t.note || (t.type === "gave" ? "You Gave" : "You Got")}</div>
+            <div class="tx-date">${t.date}</div>
           </div>
-          <div class="entry-right">
-            <div class="entry-amt ${e.type === 'expense' ? 'val-red' : 'val-green'}">${e.type === 'expense' ? '-' : '+'}${fmt(e.amount)}</div>
-            <button class="edit-btn" onclick="openModal(${e.id})">${dict.edit_lbl}</button>
-            <button class="del-btn" onclick="deleteEntry(${e.id})">×</button>
+          <div class="tx-amts">
+            <div class="tx-amt-box ${t.type === "gave" ? "c-red" : "c-green"}">${t.type === "gave" ? "−" : "+"}${fmt(t.amt)}</div>
+            <button class="del-btn" onclick="deleteTx(${t.id})">×</button>
           </div>
-        </div>
-      `;
+        </div>`).join("") : `<div class="empty">No entries yet. Use buttons below.</div>`;
     }
 
-    function render() {
-      const y = state.viewDate.getFullYear(), m = state.viewDate.getMonth();
-      document.getElementById("monthLabel").textContent = `${MONTHS[m]} ${y}`;
-      const monthEntries = getMonthEntries().sort((a,b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
-      const todayStr = new Date().toISOString().split("T")[0];
-
-      const todayExp = state.entries.filter(e => e.type === "expense" && e.date === todayStr).reduce((s, e) => s + e.amount, 0);
-      const todayInc = state.entries.filter(e => e.type === "income" && e.date === todayStr).reduce((s, e) => s + e.amount, 0);
-      const monthExp = monthEntries.filter(e => e.type === "expense").reduce((s, e) => s + e.amount, 0);
-      const monthIncEntries = monthEntries.filter(e => e.type === "income");
-      const monthInc = monthIncEntries.reduce((s, e) => s + e.amount, 0);
-      const balance = monthInc - monthExp;
-      const daysPassed = new Date().getDate();
-      const pct = state.budget > 0 ? Math.min(100, Math.round((monthExp / state.budget) * 100)) : 0;
-
-      document.getElementById("todayExp").textContent = fmt(todayExp);
-      document.getElementById("todayIncSub").textContent = `${state.lang === "en" ? "Today In" : "Aaj Aaya"}: ${fmt(todayInc)}`;
-      document.getElementById("monthInc").textContent = fmt(monthInc);
-      document.getElementById("monthIncCount").textContent = `${monthIncEntries.length} entries`;
-      document.getElementById("monthExp").textContent = fmt(monthExp);
-      document.getElementById("avgDay").textContent = `Avg ${fmt(Math.round(monthExp / Math.max(1, daysPassed)))} / ${state.lang === "en" ? "day" : "din"}`;
-      document.getElementById("balanceVal").textContent = fmt(balance);
-      document.getElementById("balanceVal").className = "stat-val " + (balance >= 0 ? "val-green" : "val-red");
-      document.getElementById("budgetBar").style.width = pct + "%";
-      document.getElementById("budgetSub").textContent = `${pct}% (${fmt(state.budget)})`;
-      document.getElementById("setBudgetText").textContent = fmt(state.budget);
-
-      renderUdhar();
-      renderAttendance();
-
-      // History Filtered List
-      const q = document.getElementById("searchInput").value.toLowerCase();
-      const tf = document.getElementById("typeFilter").value;
-      const cf = document.getElementById("catFilter").value;
-
-      const filtered = monthEntries.filter(e => {
-        if (tf !== "all" && e.type !== tf) return false;
-        if (cf !== "all" && e.category !== cf) return false;
-        if (q && !(e.note.toLowerCase().includes(q) || e.category.toLowerCase().includes(q) || e.mode.toLowerCase().includes(q))) return false;
-        return true;
-      });
-
-      const fSum = filtered.reduce((s, e) => s + (e.type === "income" ? e.amount : -e.amount), 0);
-      document.getElementById("entryCount").textContent = `${filtered.length} entries`;
-      document.getElementById("filteredSum").textContent = `Net: ${fmt(fSum)}`;
-      document.getElementById("entryList").innerHTML = filtered.length
-        ? filtered.map(entryCardHTML).join("")
-        : `<div class="empty">${state.lang === "en" ? "No matching entries." : "Koi entry nahi mili."}</div>`;
-
-      renderReports();
+    function openTxModal(type) {
+      txType = type;
+      document.getElementById("txModalTitle").textContent = type === "gave" ? "You Gave ₹ (Udhar Diya)" : "You Got ₹ (Jama Hua)";
+      document.getElementById("txAmt").value = "";
+      document.getElementById("txNote").value = "";
+      document.getElementById("txDate").value = new Date().toISOString().split("T")[0];
+      openModal("txModal");
+    }
+    function saveTx() {
+      const amt = Number(document.getElementById("txAmt").value);
+      const note = document.getElementById("txNote").value.trim();
+      const date = document.getElementById("txDate").value || new Date().toISOString().split("T")[0];
+      if (!amt || amt <= 0) return alert("Enter valid amount!");
+      data.txs.unshift({ id: Date.now(), pid: activePartyId, type: txType, amt, note, date });
+      save(); closeModal("txModal"); renderDetail();
+    }
+    function deleteTx(id) {
+      if (confirm("Delete this entry?")) { data.txs = data.txs.filter(t => t.id !== id); save(); renderDetail(); }
     }
 
-    function renderReports() {
-      const monthEntries = getMonthEntries();
-      const inc = monthEntries.filter(e => e.type === "income").reduce((s, e) => s + e.amount, 0);
-      const exp = monthEntries.filter(e => e.type === "expense").reduce((s, e) => s + e.amount, 0);
-      document.getElementById("summaryReport").innerHTML = `
-        <div class="rep-row"><span>${state.lang === "en" ? "Total Income" : "Kul Aamdani"}</span><b class="val-green">${fmt(inc)}</b></div>
-        <div class="rep-row"><span>${state.lang === "en" ? "Total Expense" : "Kul Kharcha"}</span><b class="val-red">${fmt(exp)}</b></div>
-        <div class="rep-row"><span>${state.lang === "en" ? "Net Balance" : "Bachat (Balance)"}</span><b>${fmt(inc - exp)}</b></div>
-      `;
-
-      const byCat = {}, byMode = {};
-      monthEntries.filter(e => e.type === "expense").forEach(e => {
-        byCat[e.category] = (byCat[e.category] || 0) + e.amount;
-        byMode[e.mode] = (byMode[e.mode] || 0) + e.amount;
-      });
-      document.getElementById("catReport").innerHTML = Object.keys(byCat).length
-        ? Object.keys(byCat).map(k => `<div class="rep-row"><span>${k}</span><b>${fmt(byCat[k])}</b></div>`).join("")
-        : `<div class="empty">No data</div>`;
-      document.getElementById("modeReport").innerHTML = Object.keys(byMode).length
-        ? Object.keys(byMode).map(k => `<div class="rep-row"><span>${k}</span><b>${fmt(byMode[k])}</b></div>`).join("")
-        : `<div class="empty">No data</div>`;
+    function sendWhatsApp() {
+      const p = data.parties.find(x => x.id === activePartyId);
+      const b = partyBalance(activePartyId);
+      if (!p || !p.phone) return alert("Add mobile number first!");
+      const clean = p.phone.replace(/\D/g, "").slice(-10);
+      const msg = b > 0
+        ? `Namaste ${p.name}, aapka ${fmt(b)} balance baaki hai (${data.bizName}). Kripya jaldi payment karein.`
+        : `Namaste ${p.name}, aapka hisab update hai (${data.bizName}).`;
+      window.open(`https://wa.me/91${clean}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+    function callCustomer() {
+      const p = data.parties.find(x => x.id === activePartyId);
+      if (!p || !p.phone) return alert("Add mobile number first!");
+      window.location.href = `tel:${p.phone}`;
     }
 
-    function downloadPDF() {
-      switchTab("profit");
-      setTimeout(() => window.print(), 200);
+    function openCashModal(t) {
+      cbType = t;
+      document.getElementById("cbModalTitle").textContent = t === "in" ? "Cash In (+)" : "Cash Out (−)";
+      document.getElementById("cbAmt").value = "";
+      document.getElementById("cbNote").value = "";
+      openModal("cashModal");
     }
-
-    function getBackupPayload() {
-      return JSON.stringify({ user: state.user, budget: state.budget, entries: state.entries, udhar: state.udhar, note: state.note, attendance: state.attendance, monthlySalary: state.monthlySalary, otRate: state.otRate, avatar: state.avatar, exportedAt: new Date().toISOString() }, null, 2);
+    function saveCash() {
+      const amt = Number(document.getElementById("cbAmt").value);
+      const note = document.getElementById("cbNote").value.trim() || (cbType === "in" ? "Cash In" : "Cash Out");
+      if (!amt || amt <= 0) return alert("Enter valid amount!");
+      data.cashbook.unshift({ id: Date.now(), type: cbType, amt, note, date: new Date().toISOString().split("T")[0] });
+      save(); closeModal("cashModal"); renderCashbook();
+    }
+    function renderCashbook() {
+      const cIn = data.cashbook.filter(c => c.type === "in").reduce((s, c) => s + c.amt, 0);
+      const cOut = data.cashbook.filter(c => c.type === "out").reduce((s, c) => s + c.amt, 0);
+      document.getElementById("cbIn").textContent = fmt(cIn);
+      document.getElementById("cbOut").textContent = fmt(cOut);
+      document.getElementById("cbList").innerHTML = data.cashbook.length ? data.cashbook.map(c => `
+        <div class="tx-row">
+          <div><div class="tx-note">${c.note}</div><div class="tx-date">${c.date}</div></div>
+          <div class="tx-amt-box ${c.type === "in" ? "c-green" : "c-red"}">${c.type === "in" ? "+" : "−"}${fmt(c.amt)}</div>
+        </div>`).join("") : `<div class="empty">No cashbook entries yet.</div>`;
     }
 
     function downloadBackup() {
-      const blob = new Blob([getBackupPayload()], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `KharchaBook-Backup-${state.user}.json`;
+      a.download = "MeraKhata-Backup.json";
       a.click();
     }
-
-    async function backupToGoogleDrive() {
-      const filename = `KharchaBook-Backup-${state.user}.json`;
-      const blob = new Blob([getBackupPayload()], { type: "application/json" });
-      const file = new File([blob], filename, { type: "application/json" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ title: filename, text: "KharchaBook Backup", files: [file] });
-          return;
-        } catch (err) {}
-      }
-      downloadBackup();
-      window.open("https://drive.google.com/drive/my-drive", "_blank");
-      alert(state.lang === "en"
-        ? "Backup file downloaded. Upload it to your Google Drive folder."
-        : "Backup file download ho gayi hai. Ab khule hue Google Drive mein isse upload kar dein.");
-    }
-
-    function restoreBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (Array.isArray(data.entries)) {
-            state.entries = data.entries;
-            if (Array.isArray(data.udhar)) state.udhar = data.udhar;
-            if (Array.isArray(data.attendance)) state.attendance = data.attendance;
-            if (data.monthlySalary !== undefined) state.monthlySalary = Number(data.monthlySalary);
-            if (data.otRate !== undefined) state.otRate = Number(data.otRate);
-            if (typeof data.note === "string") { state.note = data.note; localStorage.setItem(userKey("note"), state.note); const np = document.getElementById("quickNotepad"); if (np) np.value = state.note; }
-            if (data.budget) state.budget = Number(data.budget);
-            if (data.avatar) { state.avatar = data.avatar; localStorage.setItem(userKey("avatar"), state.avatar); renderAvatar(); }
-            saveData(); render();
-            alert(state.lang === "en" ? "Backup restored successfully!" : "Backup restore ho gaya!");
-          } else { alert("Invalid backup file!"); }
-        } catch { alert("Invalid JSON file!"); }
+    function restoreBackup(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try { data = JSON.parse(ev.target.result); save(); switchTab("parties"); alert("Backup Restored!"); }
+        catch { alert("Invalid file!"); }
       };
-      reader.readAsText(file);
+      r.readAsText(f);
     }
 
-    function clearAllData() {
-      if (confirm(state.lang === "en" ? "Delete all entries permanently?" : "Sabhi entries hamesha ke liye hatayein?")) {
-        state.entries = []; saveData(); render();
-      }
-    }
-
-
-    /* --- UDHAR TRACKER --- */
-    function setUdharType(t) {
-      state.udharType = t;
-      document.getElementById("uBtnLena").className = "type-btn" + (t === "lena" ? " active-inc" : "");
-      document.getElementById("uBtnDena").className = "type-btn" + (t === "dena" ? " active-exp" : "");
-    }
-    function openUdharModal() {
-      document.getElementById("uName").value = "";
-      document.getElementById("uAmount").value = "";
-      document.getElementById("uNote").value = "";
-      setUdharType("lena");
-      document.getElementById("udharModalBackdrop").classList.add("open");
-    }
-    function closeUdharModal() { document.getElementById("udharModalBackdrop").classList.remove("open"); }
-    function saveUdhar() {
-      const name = document.getElementById("uName").value.trim();
-      const amount = Number(document.getElementById("uAmount").value);
-      const note = document.getElementById("uNote").value.trim();
-      if (!name || !amount || amount <= 0) { alert(state.lang === "en" ? "Enter name and amount!" : "Naam aur sahi rakam dalein!"); return; }
-      state.udhar.unshift({ id: Date.now(), type: state.udharType, name, amount, note, date: new Date().toISOString().split("T")[0] });
-      saveData(); closeUdharModal(); renderUdhar();
-    }
-    function deleteUdhar(id) {
-      if (confirm(state.lang === "en" ? "Mark settled & remove?" : "Hisab poora hua? Isse hatayein?")) {
-        state.udhar = state.udhar.filter(u => u.id !== id);
-        saveData(); renderUdhar();
-      }
-    }
-    function renderUdhar() {
-      const lena = state.udhar.filter(u => u.type === "lena").reduce((s, u) => s + u.amount, 0);
-      const dena = state.udhar.filter(u => u.type === "dena").reduce((s, u) => s + u.amount, 0);
-      document.getElementById("udharLenaTotal").textContent = fmt(lena);
-      document.getElementById("udharDenaTotal").textContent = fmt(dena);
-      const el = document.getElementById("udharList");
-      el.innerHTML = state.udhar.length ? state.udhar.map(u => `
-        <div class="entry-item" style="box-shadow:none;padding:10px 11px;margin-bottom:6px;">
-          <div class="entry-left">
-            <div class="entry-title">${u.name}</div>
-            <div class="entry-sub">${u.type === 'lena' ? (state.lang==='en'?'You will get':'Lena hai') : (state.lang==='en'?'You will give':'Dena hai')}${u.note ? ' • ' + u.note : ''} • ${u.date}</div>
-          </div>
-          <div class="entry-right">
-            <div class="entry-amt ${u.type === 'lena' ? 'val-green' : 'val-red'}">${fmt(u.amount)}</div>
-            <button class="edit-btn" onclick="deleteUdhar(${u.id})">✓</button>
-          </div>
-        </div>
-      `).join("") : `<div class="empty" style="padding:14px 6px;">${state.lang === "en" ? "No pending udhar." : "Koi udhar baaki nahi hai."}</div>`;
-    }
-
-    /* --- MINI CALCULATOR & NOTEPAD --- */
-    function switchTool(t) {
-      const isCalc = t === "calc";
-      document.getElementById("calcBox").classList.toggle("hidden", !isCalc);
-      document.getElementById("noteBox").classList.toggle("hidden", isCalc);
-      const cBtn = document.getElementById("toolCalcBtn");
-      const nBtn = document.getElementById("toolNoteBtn");
-      cBtn.style.background = isCalc ? "var(--primary)" : "var(--surface)";
-      cBtn.style.color = isCalc ? "#fff" : "var(--text)";
-      nBtn.style.background = !isCalc ? "var(--primary)" : "var(--surface)";
-      nBtn.style.color = !isCalc ? "#fff" : "var(--text)";
-    }
-    function calcPress(ch) {
-      const d = document.getElementById("calcDisplay");
-      if (d.value === "Error") d.value = "";
-      d.value += ch;
-    }
-    function calcClear() { document.getElementById("calcDisplay").value = ""; }
-    function calcBack() { const d = document.getElementById("calcDisplay"); d.value = d.value.slice(0, -1); }
-    function calcEval() {
-      const d = document.getElementById("calcDisplay");
-      try {
-        const res = Function('"use strict";return (' + d.value.replace(/[^0-9+\-*/.]/g, '') + ')')();
-        d.value = Number.isFinite(res) ? String(res) : "Error";
-      } catch { d.value = "Error"; }
-    }
-    function saveNote() {
-      state.note = document.getElementById("quickNotepad").value;
-      localStorage.setItem(userKey("note"), state.note);
-      const st = document.getElementById("noteSavedStatus");
-      st.textContent = state.lang === "en" ? "Saved" : "Save ho gaya";
-    }
-
+    document.getElementById("headerTitle").textContent = data.bizName;
+    document.getElementById("langSelect").value = data.lang;
     applyTheme();
-    applyI18n();
-    loadUserData();
+    changeLang(data.lang);
   </script>
 </body>
 </html>
