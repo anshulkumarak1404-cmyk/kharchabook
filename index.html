@@ -3,557 +3,900 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MeraKhata - Digital Ledger</title>
-  <meta name="theme-color" content="#0b4f9c" />
+  <title>ShopKart - Online Shopping</title>
+  <meta name="theme-color" content="#2874f0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
     :root {
-      --primary: #0b4f9c;
-      --primary-light: #e6f0fa;
-      --bg: #f3f5f8;
+      --primary: #2874f0;
+      --primary-dark: #1c5cc4;
+      --accent: #fb641b;
+      --yellow: #ffe500;
+      --green: #388e3c;
+      --bg: #f1f3f6;
       --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --red: #dc2626;
-      --red-bg: #fee2e2;
-      --green: #16a34a;
-      --green-bg: #dcfce7;
-      --shadow: 0 2px 10px rgba(0,0,0,0.06);
+      --text: #212121;
+      --muted: #878787;
+      --border: #e0e0e0;
     }
-    body.dark {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #334155;
-      --primary-light: rgba(59,130,246,0.18);
-      --red-bg: rgba(220,38,38,0.2);
-      --green-bg: rgba(22,163,74,0.2);
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 68px;
+      overflow-x: hidden;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 78px; }
-
     /* Header */
     .header {
-      background: var(--primary); color: #fff; padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 40;
+      background: var(--primary);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
-    .header-left { display: flex; align-items: center; gap: 10px; }
-    .back-btn { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding-right: 6px; }
-    .biz-name { font-size: 17px; font-weight: 700; }
-    .biz-sub { font-size: 11px; opacity: 0.85; }
-    .icon-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; width: 34px; height: 34px; border-radius: 10px; font-size: 15px; cursor: pointer; }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 6px;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: -0.5px;
+    }
+    .brand-sub {
+      font-size: 10px;
+      font-style: italic;
+      color: #f0f0f0;
+      margin-top: 2px;
+    }
+    .brand-sub span { color: var(--yellow); font-weight: 700; }
+    .header-actions { display: flex; align-items: center; gap: 16px; }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 19px;
+      position: relative;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .badge {
+      position: absolute;
+      top: -4px;
+      right: -6px;
+      background: #ff6161;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 1px 5px;
+      border: 1px solid var(--primary);
+    }
+    .search-wrap { padding: 4px 12px 10px; }
+    .search-box {
+      background: #fff;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .search-box i { color: var(--primary); font-size: 15px; }
+    .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      color: var(--text);
+    }
 
-    /* Summary Bar */
-    .summary-wrap { background: var(--primary); padding: 0 14px 16px; }
-    .summary-card {
-      background: var(--card); border-radius: 14px; padding: 14px;
-      display: grid; grid-template-columns: 1fr 1fr; text-align: center;
-      box-shadow: var(--shadow); position: relative;
+    /* Categories */
+    .categories {
+      background: #fff;
+      display: flex;
+      overflow-x: auto;
+      padding: 10px 8px;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
     }
-    .summary-card::after {
-      content: ""; position: absolute; left: 50%; top: 18%; bottom: 18%;
-      width: 1px; background: var(--border);
+    .categories::-webkit-scrollbar { display: none; }
+    .cat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 64px;
+      cursor: pointer;
+      text-align: center;
     }
-    .sum-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
-    .sum-val { font-size: 20px; font-weight: 800; }
-    .c-red { color: var(--red); }
-    .c-green { color: var(--green); }
+    .cat-item.active .cat-icon {
+      background: #e3eeff;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+    .cat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #f5f7fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #444;
+      margin-bottom: 4px;
+      transition: 0.2s;
+    }
+    .cat-name { font-size: 11px; font-weight: 500; color: #333; white-space: nowrap; }
 
-    .container { max-width: 640px; margin: 0 auto; padding: 12px 14px; }
+    /* Banner */
+    .banner-wrap {
+      padding: 8px;
+      background: #fff;
+      margin-bottom: 8px;
+    }
+    .banner {
+      background: linear-gradient(135deg, #2874f0 0%, #0d47a1 100%);
+      border-radius: 8px;
+      color: #fff;
+      padding: 18px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .banner-text h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .banner-text p { font-size: 12px; opacity: 0.92; margin-bottom: 10px; }
+    .banner-btn {
+      background: var(--yellow);
+      color: #111;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .banner-emoji { font-size: 54px; line-height: 1; }
 
-    /* Search */
-    .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .input, .select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 10px; background: var(--card); color: var(--text); font-size: 14px; outline: none;
+    /* Section Header */
+    .section-card {
+      background: #fff;
+      margin-bottom: 8px;
+      padding: 12px;
     }
-    .input:focus { border-color: var(--primary); }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 16px; font-weight: 700; }
+    .section-sub { font-size: 12px; color: var(--primary); font-weight: 600; cursor: pointer; }
 
-    /* Customer Card */
-    .party-item {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center;
-      justify-content: space-between; cursor: pointer; box-shadow: var(--shadow);
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
-    .party-left { display: flex; align-items: center; gap: 12px; }
-    .avatar {
-      width: 42px; height: 42px; border-radius: 50%; background: var(--primary-light);
-      color: var(--primary); font-weight: 800; font-size: 16px;
-      display: grid; place-items: center; flex-shrink: 0;
+    @media (min-width: 768px) {
+      .product-grid { grid-template-columns: repeat(4, 1fr); }
     }
-    .party-name { font-size: 15px; font-weight: 700; }
-    .party-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .party-right { text-align: right; }
-    .party-bal { font-size: 16px; font-weight: 800; }
-    .party-tag { font-size: 10.5px; color: var(--muted); font-weight: 600; }
-
-    /* Floating Add Button */
-    .fab {
-      position: fixed; right: 18px; bottom: 78px;
-      background: var(--primary); color: #fff; border: none;
-      padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 700;
-      box-shadow: 0 6px 18px rgba(11,79,156,0.35); cursor: pointer; z-index: 35;
+    .product-card {
+      background: #fff;
+      border: 1px solid #ececec;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s;
     }
-
-    /* Customer Detail Actions */
-    .action-strip {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px;
+    .product-card:active { transform: scale(0.98); }
+    .wish-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255,255,255,0.92);
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #bdbdbd;
+      font-size: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+      cursor: pointer;
+      z-index: 2;
     }
-    .strip-btn {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 6px; font-size: 12px; font-weight: 700; color: var(--text);
-      cursor: pointer; text-align: center;
+    .wish-btn.active { color: #ff4343; }
+    .prod-img {
+      height: 140px;
+      background: #f9fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 54px;
+      padding: 10px;
     }
-    .tx-row {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 13px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    .prod-info { padding: 8px 10px 10px; flex: 1; display: flex; flex-direction: column; }
+    .prod-brand { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .prod-title {
+      font-size: 13px;
+      font-weight: 500;
+      margin: 2px 0 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
     }
-    .tx-note { font-size: 13.5px; font-weight: 600; }
-    .tx-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .tx-amts { display: flex; align-items: center; gap: 10px; }
-    .tx-amt-box { text-align: right; font-weight: 800; font-size: 15px; }
-    .del-btn { background: var(--red-bg); color: var(--red); border: none; border-radius: 6px; padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
-
-    /* Bottom Give / Got Bar */
-    .ledger-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
-      border-top: 1px solid var(--border); padding: 10px 14px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; z-index: 60;
+    .prod-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--green);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 3px;
+      width: fit-content;
+      margin-bottom: 5px;
     }
-    .btn-gave {
-      background: var(--red); color: #fff; border: none; border-radius: 10px;
-      padding: 13px; font-size: 15px; font-weight: 800; cursor: pointer;
-    }
-    .btn-got {
-      background: var(--green); color: #fff; border: none; border-radius: 10px;
-      padding: 13px; font-size: 15px; font-weight: 800; cursor: pointer;
+    .price-row { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+    .price-now { font-size: 15px; font-weight: 700; color: var(--text); }
+    .price-old { font-size: 11px; color: var(--muted); text-decoration: line-through; }
+    .price-off { font-size: 11px; color: var(--green); font-weight: 700; }
+    .add-btn {
+      margin-top: auto;
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 7px 0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     /* Bottom Nav */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 62px;
-      background: var(--card); border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; align-items: center; z-index: 50;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 99;
     }
     .nav-item {
-      flex: 1; background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 11px; font-weight: 600; cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #555;
+      font-size: 10px;
+      gap: 3px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      flex: 1;
+      height: 100%;
     }
-    .nav-item.active { color: var(--primary); }
-    .nav-icon { font-size: 19px; }
+    .nav-item i { font-size: 18px; }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
 
-    /* Modal */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
-      display: none; align-items: flex-end; justify-content: center; z-index: 100;
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
     }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: var(--card); width: 100%; max-width: 640px;
-      border-radius: 20px 20px 0 0; padding: 18px;
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      border-radius: 14px 14px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.2s ease-out;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 17px; font-weight: 700; }
-    .fg { margin-bottom: 10px; }
-    .fl { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    .btn-primary {
-      width: 100%; padding: 12px; background: var(--primary); color: #fff;
-      border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 4px;
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
     }
-    .setting-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .setting-row:last-child { border-bottom: none; }
-    .btn-sm { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 600; font-size: 12px; cursor: pointer; }
-    .empty { text-align: center; padding: 30px 10px; color: var(--muted); font-size: 13.5px; }
-    .hidden { display: none !important; }
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: #555;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      gap: 10px;
+    }
+    .btn-orange {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      flex: 1;
+      cursor: pointer;
+    }
+    .btn-blue {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      flex: 1;
+      cursor: pointer;
+    }
 
-    @media print {
-      .header, .bottom-nav, .ledger-bar, .fab, .action-strip, .del-btn, .search-row { display: none !important; }
-      body { background: #fff !important; color: #000 !important; padding: 0; }
+    /* Cart items */
+    .cart-item {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f0;
     }
+    .cart-emoji {
+      width: 60px;
+      height: 60px;
+      background: #f5f7fa;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+    .cart-details { flex: 1; }
+    .qty-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 4px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .summary-box {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 15px;
+      border-top: 1px dashed #ccc;
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #444; }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+    .empty-state i { font-size: 42px; margin-bottom: 10px; color: #ccc; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #212121;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      z-index: 300;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
 
-  <!-- MAIN HEADER -->
-  <header class="header" id="mainHeader">
-    <div class="header-left">
-      <button class="back-btn hidden" id="backBtn" onclick="goHome()">‹</button>
-      <div>
-        <div class="biz-name" id="headerTitle">MeraKhata</div>
-        <div class="biz-sub" id="headerSub">Digital Ledger Book</div>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-top">
+      <div class="brand" onclick="selectCategory('All')">
+        <span class="brand-title">ShopKart</span>
+        <span class="brand-sub">Explore <span>Plus ✦</span></span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openWishlist()" title="Wishlist">
+          <i class="fa-regular fa-heart"></i>
+          <span class="badge" id="wishBadge" style="display:none;">0</span>
+        </button>
+        <button class="icon-btn" onclick="openCart()" title="Cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="badge" id="cartBadge" style="display:none;">0</span>
+        </button>
       </div>
     </div>
-    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    <div class="search-wrap">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Search for Products, Brands and More" oninput="renderProducts()" />
+      </div>
+    </div>
   </header>
 
-  <!-- CUSTOMERS SUMMARY -->
-  <div class="summary-wrap" id="summaryWrap">
-    <div class="summary-card">
-      <div>
-        <div class="sum-label" id="lblWillGive">You will give</div>
-        <div class="sum-val c-red" id="totalGive">₹0</div>
+  <!-- Categories -->
+  <div class="categories" id="categoryBar"></div>
+
+  <!-- Banner -->
+  <div class="banner-wrap">
+    <div class="banner">
+      <div class="banner-text">
+        <h2>Big Saving Days!</h2>
+        <p>Up to 70% Off on Electronics, Mobiles & Fashion</p>
+        <button class="banner-btn" onclick="selectCategory('Electronics')">Shop Now</button>
       </div>
-      <div>
-        <div class="sum-label" id="lblWillGet">You will get</div>
-        <div class="sum-val c-green" id="totalGet">₹0</div>
-      </div>
+      <div class="banner-emoji">🛍️</div>
     </div>
   </div>
 
-  <main class="container">
-    <!-- TAB 1: PARTIES (CUSTOMERS / SUPPLIERS) -->
-    <div id="partiesView">
-      <div class="search-row">
-        <input type="text" class="input" id="searchParty" placeholder="Search customer..." oninput="renderParties()" />
-      </div>
-      <div id="partyList"></div>
+  <!-- Products Section -->
+  <section class="section-card">
+    <div class="section-head">
+      <span class="section-title" id="sectionTitle">Deals of the Day</span>
+      <span class="section-sub" onclick="selectCategory('All')">View All</span>
     </div>
+    <div class="product-grid" id="productGrid"></div>
+  </section>
 
-    <!-- CUSTOMER DETAIL LEDGER -->
-    <div id="detailView" class="hidden">
-      <div class="summary-card" style="margin-bottom:12px;">
-        <div>
-          <div class="sum-label">Net Balance</div>
-          <div class="sum-val" id="custBal">₹0</div>
-        </div>
-        <div>
-          <div class="sum-label">Status</div>
-          <div class="sum-val" id="custStatus" style="font-size:15px;padding-top:4px;">Settled</div>
-        </div>
-      </div>
-      <div class="action-strip">
-        <button class="strip-btn" onclick="sendWhatsApp()">💬 Remind</button>
-        <button class="strip-btn" onclick="callCustomer()">📞 Call</button>
-        <button class="strip-btn" onclick="window.print()">📄 PDF</button>
-      </div>
-      <div id="txList"></div>
-    </div>
-
-    <!-- TAB 2: CASHBOOK -->
-    <div id="cashbookView" class="hidden">
-      <div class="summary-card" style="margin-bottom:12px;">
-        <div>
-          <div class="sum-label">Cash In</div>
-          <div class="sum-val c-green" id="cbIn">₹0</div>
-        </div>
-        <div>
-          <div class="sum-label">Cash Out</div>
-          <div class="sum-val c-red" id="cbOut">₹0</div>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-        <button class="btn-got" onclick="openCashModal('in')">+ CASH IN</button>
-        <button class="btn-gave" onclick="openCashModal('out')">− CASH OUT</button>
-      </div>
-      <div id="cbList"></div>
-    </div>
-
-    <!-- TAB 3: MORE / SETTINGS -->
-    <div id="moreView" class="hidden">
-      <div class="setting-card">
-        <div class="setting-row">
-          <b>Business Name</b>
-          <button class="btn-sm" onclick="editBizName()">Edit</button>
-        </div>
-        <div class="setting-row">
-          <b>Language</b>
-          <select class="select" style="width:120px;" id="langSelect" onchange="changeLang(this.value)">
-            <option value="en">English</option>
-            <option value="hinglish">Hinglish</option>
-            <option value="hi">हिन्दी</option>
-          </select>
-        </div>
-        <div class="setting-row">
-          <b>Dark Mode</b>
-          <button class="btn-sm" onclick="toggleTheme()">Toggle</button>
-        </div>
-      </div>
-      <div class="setting-card">
-        <div class="setting-row">
-          <b>Backup Data (JSON)</b>
-          <button class="btn-sm" onclick="downloadBackup()">⬇ Save</button>
-        </div>
-        <div class="setting-row">
-          <b>Restore Backup</b>
-          <input type="file" id="restoreFile" accept=".json,application/json,*/*" style="display:none" onchange="restoreBackup(event)" />
-          <button class="btn-sm" onclick="document.getElementById('restoreFile').click()">⬆ Restore</button>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <button class="fab" id="addPartyFab" onclick="openPartyModal()">+ Add Customer</button>
-
-  <!-- CUSTOMER LEDGER BOTTOM BAR -->
-  <div class="ledger-bar hidden" id="ledgerBar">
-    <button class="btn-gave" onclick="openTxModal('gave')">YOU GAVE ₹</button>
-    <button class="btn-got" onclick="openTxModal('got')">YOU GOT ₹</button>
-  </div>
-
-  <!-- MAIN BOTTOM NAV -->
-  <nav class="bottom-nav" id="bottomNav">
-    <button class="nav-item active" id="navParties" onclick="switchTab('parties')">
-      <span class="nav-icon">📒</span><span>Parties</span>
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="selectCategory('All')">
+      <i class="fa-solid fa-house"></i>
+      <span>Home</span>
     </button>
-    <button class="nav-item" id="navCashbook" onclick="switchTab('cashbook')">
-      <span class="nav-icon">💵</span><span>Cashbook</span>
+    <button class="nav-item" onclick="document.getElementById('searchInput').focus()">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <span>Search</span>
     </button>
-    <button class="nav-item" id="navMore" onclick="switchTab('more')">
-      <span class="nav-icon">⚙️</span><span>More</span>
+    <button class="nav-item" onclick="openWishlist()">
+      <i class="fa-solid fa-heart"></i>
+      <span>Wishlist</span>
+    </button>
+    <button class="nav-item" onclick="openOrders()">
+      <i class="fa-solid fa-box"></i>
+      <span>Orders</span>
+    </button>
+    <button class="nav-item" onclick="openCart()">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span>Cart</span>
     </button>
   </nav>
 
-  <!-- ADD CUSTOMER MODAL -->
-  <div class="modal-bg" id="partyModal" onclick="if(event.target===this) closeModal('partyModal')">
-    <div class="modal">
-      <div class="modal-head"><span>Add Customer</span><button onclick="closeModal('partyModal')" style="border:none;background:none;font-size:22px;">×</button></div>
-      <div class="fg"><label class="fl">Customer Name</label><input class="input" id="pName" placeholder="e.g. Rahul Kumar" /></div>
-      <div class="fg"><label class="fl">Mobile Number (for WhatsApp)</label><input class="input" id="pPhone" type="tel" placeholder="e.g. 9876543210" /></div>
-      <button class="btn-primary" onclick="saveParty()">Save Customer</button>
+  <!-- Product Detail Modal -->
+  <div class="modal-overlay" id="detailModal" onclick="if(event.target===this) closeModal('detailModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span>Product Details</span>
+        <button class="close-btn" onclick="closeModal('detailModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-foot" id="detailFoot"></div>
     </div>
   </div>
 
-  <!-- ADD TRANSACTION MODAL -->
-  <div class="modal-bg" id="txModal" onclick="if(event.target===this) closeModal('txModal')">
-    <div class="modal">
-      <div class="modal-head"><span id="txModalTitle">Add Entry</span><button onclick="closeModal('txModal')" style="border:none;background:none;font-size:22px;">×</button></div>
-      <div class="fg"><label class="fl">Amount (₹)</label><input class="input" id="txAmt" type="number" placeholder="500" /></div>
-      <div class="fg"><label class="fl">Details / Note</label><input class="input" id="txNote" placeholder="e.g. Milk, Rent, Payment" /></div>
-      <div class="fg"><label class="fl">Date</label><input class="input" id="txDate" type="date" /></div>
-      <button class="btn-primary" onclick="saveTx()">Save Entry</button>
+  <!-- Cart Modal -->
+  <div class="modal-overlay" id="cartModal" onclick="if(event.target===this) closeModal('cartModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span>My Cart</span>
+        <button class="close-btn" onclick="closeModal('cartModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="cartBody"></div>
+      <div class="modal-foot" id="cartFoot"></div>
     </div>
   </div>
 
-  <!-- CASHBOOK MODAL -->
-  <div class="modal-bg" id="cashModal" onclick="if(event.target===this) closeModal('cashModal')">
-    <div class="modal">
-      <div class="modal-head"><span id="cbModalTitle">Cash Entry</span><button onclick="closeModal('cashModal')" style="border:none;background:none;font-size:22px;">×</button></div>
-      <div class="fg"><label class="fl">Amount (₹)</label><input class="input" id="cbAmt" type="number" placeholder="200" /></div>
-      <div class="fg"><label class="fl">Note</label><input class="input" id="cbNote" placeholder="e.g. Sale, Tea, Fuel" /></div>
-      <button class="btn-primary" onclick="saveCash()">Save</button>
+  <!-- Checkout Modal -->
+  <div class="modal-overlay" id="checkoutModal" onclick="if(event.target===this) closeModal('checkoutModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span>Delivery Address & Payment</span>
+        <button class="close-btn" onclick="closeModal('checkoutModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="custName" placeholder="Enter your full name" />
+        </div>
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="tel" id="custPhone" placeholder="10-digit mobile number" />
+        </div>
+        <div class="form-group">
+          <label>Full Address</label>
+          <textarea id="custAddr" rows="3" placeholder="House No, Area, City, Pincode"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <input type="text" value="Cash on Delivery (COD)" readonly style="background:#f5f5f5;" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-orange" onclick="placeOrder()">Confirm Order</button>
+      </div>
     </div>
   </div>
+
+  <!-- Wishlist Modal -->
+  <div class="modal-overlay" id="wishModal" onclick="if(event.target===this) closeModal('wishModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span>My Wishlist</span>
+        <button class="close-btn" onclick="closeModal('wishModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="wishBody"></div>
+    </div>
+  </div>
+
+  <!-- Orders Modal -->
+  <div class="modal-overlay" id="ordersModal" onclick="if(event.target===this) closeModal('ordersModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span>My Orders</span>
+        <button class="close-btn" onclick="closeModal('ordersModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="ordersBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-    let data = JSON.parse(localStorage.getItem("merakhata_v1") || JSON.stringify({
-      bizName: "MeraKhata", lang: "en", theme: "light",
-      parties: [], txs: [], cashbook: []
-    }));
-    let activePartyId = null, txType = "gave", cbType = "in";
+    const categories = [
+      { id: 'All', name: 'All', icon: 'fa-border-all' },
+      { id: 'Mobiles', name: 'Mobiles', icon: 'fa-mobile-screen-button' },
+      { id: 'Electronics', name: 'Electronics', icon: 'fa-headphones' },
+      { id: 'Fashion', name: 'Fashion', icon: 'fa-shirt' },
+      { id: 'Home', name: 'Home', icon: 'fa-couch' },
+      { id: 'Appliances', name: 'Appliances', icon: 'fa-blender' }
+    ];
 
-    function save() { localStorage.setItem("merakhata_v1", JSON.stringify(data)); }
-    function fmt(n) { return "₹" + Math.abs(Number(n||0)).toLocaleString("en-IN"); }
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    const products = [
+      { id: 1, brand: 'SoundMax', title: 'Wireless Bluetooth Headphones', category: 'Electronics', price: 1499, oldPrice: 3999, rating: 4.4, emoji: '🎧', desc: 'Deep bass, 40-hour battery backup, dual pairing and fast Type-C charging.' },
+      { id: 2, brand: 'ChronoFit', title: 'AMOLED Smart Watch Calling', category: 'Electronics', price: 2199, oldPrice: 5999, rating: 4.3, emoji: '⌚', desc: '1.43" HD display, Bluetooth calling, SpO2, heart rate monitor, IP68 waterproof.' },
+      { id: 3, brand: 'VivoStyle', title: '5G Smartphone (8GB/128GB)', category: 'Mobiles', price: 18999, oldPrice: 24999, rating: 4.5, emoji: '📱', desc: '50MP OIS camera, 120Hz AMOLED display, 5500mAh battery with 67W fast charging.' },
+      { id: 4, brand: 'BassBoom', title: 'Portable Bluetooth Speaker', category: 'Electronics', price: 1299, oldPrice: 2999, rating: 4.2, emoji: '🔊', desc: '16W stereo sound, splashproof design, 12-hour playtime and built-in mic.' },
+      { id: 5, brand: 'ComfortPro', title: 'Ergonomic Office Chair', category: 'Home', price: 6999, oldPrice: 12999, rating: 4.4, emoji: '🪑', desc: 'Breathable mesh back, lumbar support, adjustable height and smooth wheels.' },
+      { id: 6, brand: 'UrbanWear', title: 'Men Checkered Casual Shirt', category: 'Fashion', price: 649, oldPrice: 1499, rating: 4.1, emoji: '👔', desc: '100% pure cotton, slim fit, soft breathable fabric suitable for all seasons.' },
+      { id: 7, brand: 'BrewFast', title: 'Electric Kettle 1.7L Stainless', category: 'Appliances', price: 899, oldPrice: 1999, rating: 4.3, emoji: '🫖', desc: 'Auto shut-off protection, 1500W fast boil, 360-degree cordless base.' },
+      { id: 8, brand: 'KicksHub', title: 'Running Sports Shoes for Men', category: 'Fashion', price: 1199, oldPrice: 2999, rating: 4.2, emoji: '👟', desc: 'Lightweight EVA sole, cushioned insole, breathable knit upper for daily running.' },
+      { id: 9, brand: 'VisionX', title: 'Smart LED TV 43 inch Full HD', category: 'Appliances', price: 21999, oldPrice: 34999, rating: 4.5, emoji: '📺', desc: 'Frameless display, Dolby Audio, built-in Wi-Fi, YouTube & OTT apps.' },
+      { id: 10, brand: 'SnapShot', title: 'Mirrorless DSLR Camera Kit', category: 'Electronics', price: 45999, oldPrice: 59999, rating: 4.7, emoji: '📷', desc: '24.2MP sensor, 4K video recording, fast autofocus with 15-45mm lens.' }
+    ];
 
-    function applyTheme() {
-      document.body.classList.toggle("dark", data.theme === "dark");
-      document.getElementById("themeBtn").textContent = data.theme === "dark" ? "☀️" : "🌙";
-    }
-    function toggleTheme() { data.theme = data.theme === "dark" ? "light" : "dark"; save(); applyTheme(); }
+    let activeCategory = 'All';
+    let cart = JSON.parse(localStorage.getItem('sk_cart') || '[]');
+    let wishlist = JSON.parse(localStorage.getItem('sk_wish') || '[]');
+    let orders = JSON.parse(localStorage.getItem('sk_orders') || '[]');
 
-    function changeLang(l) {
-      data.lang = l; save();
-      document.getElementById("lblWillGive").textContent = l === "hi" ? "आप देंगे" : (l === "hinglish" ? "Aap Denge" : "You will give");
-      document.getElementById("lblWillGet").textContent = l === "hi" ? "आपको मिलेगा" : (l === "hinglish" ? "Aapko Milega" : "You will get");
-      renderParties();
-    }
-
-    function editBizName() {
-      const n = prompt("Enter Business / Shop Name:", data.bizName);
-      if (n && n.trim()) { data.bizName = n.trim(); save(); document.getElementById("headerTitle").textContent = data.bizName; }
-    }
-
-    function switchTab(tab) {
-      activePartyId = null;
-      ["parties","detail","cashbook","more"].forEach(v => document.getElementById(v+"View").classList.add("hidden"));
-      document.getElementById(tab+"View").classList.remove("hidden");
-      ["Parties","Cashbook","More"].forEach(n => document.getElementById("nav"+n).classList.toggle("active", n.toLowerCase() === tab));
-      document.getElementById("backBtn").classList.add("hidden");
-      document.getElementById("summaryWrap").classList.toggle("hidden", tab !== "parties");
-      document.getElementById("addPartyFab").classList.toggle("hidden", tab !== "parties");
-      document.getElementById("ledgerBar").classList.add("hidden");
-      document.getElementById("bottomNav").classList.remove("hidden");
-      document.getElementById("headerTitle").textContent = data.bizName;
-      document.getElementById("headerSub").textContent = "Digital Ledger Book";
-      if (tab === "parties") renderParties();
-      if (tab === "cashbook") renderCashbook();
+    function saveState() {
+      localStorage.setItem('sk_cart', JSON.stringify(cart));
+      localStorage.setItem('sk_wish', JSON.stringify(wishlist));
+      localStorage.setItem('sk_orders', JSON.stringify(orders));
+      updateBadges();
     }
 
-    function partyBalance(pid) {
-      return data.txs.filter(t => t.pid === pid).reduce((s, t) => s + (t.type === "gave" ? t.amt : -t.amt), 0);
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
     }
 
-    function renderParties() {
-      const q = (document.getElementById("searchParty").value || "").toLowerCase();
-      let tGet = 0, tGive = 0;
-      data.parties.forEach(p => {
-        const b = partyBalance(p.id);
-        if (b > 0) tGet += b; else if (b < 0) tGive += Math.abs(b);
+    function updateBadges() {
+      const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
+      const cb = document.getElementById('cartBadge');
+      cb.textContent = cartCount;
+      cb.style.display = cartCount ? 'inline-block' : 'none';
+
+      const wb = document.getElementById('wishBadge');
+      wb.textContent = wishlist.length;
+      wb.style.display = wishlist.length ? 'inline-block' : 'none';
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = categories.map(c => `
+        <div class="cat-item ${activeCategory === c.id ? 'active' : ''}" onclick="selectCategory('${c.id}')">
+          <div class="cat-icon"><i class="fa-solid ${c.icon}"></i></div>
+          <span class="cat-name">${c.name}</span>
+        </div>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      document.getElementById('sectionTitle').textContent = cat === 'All' ? 'Deals of the Day' : `${cat} Store`;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = activeCategory === 'All' || p.category === activeCategory;
+        const matchQ = !q || p.title.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
       });
-      document.getElementById("totalGet").textContent = fmt(tGet);
-      document.getElementById("totalGive").textContent = fmt(tGive);
-
-      const list = data.parties.filter(p => p.name.toLowerCase().includes(q));
-      const el = document.getElementById("partyList");
-      el.innerHTML = list.length ? list.map(p => {
-        const b = partyBalance(p.id);
-        const cls = b > 0 ? "c-green" : (b < 0 ? "c-red" : "");
-        const tag = b > 0 ? "You'll get" : (b < 0 ? "You'll give" : "Settled");
+      const grid = document.getElementById('productGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><i class="fa-solid fa-magnifying-glass"></i><p>No products found</p></div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(p => {
+        const off = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+        const wished = wishlist.includes(p.id);
         return `
-          <div class="party-item" onclick="openParty(${p.id})">
-            <div class="party-left">
-              <div class="avatar">${p.name[0].toUpperCase()}</div>
-              <div>
-                <div class="party-name">${p.name}</div>
-                <div class="party-sub">${p.phone || "No mobile"}</div>
+          <div class="product-card" onclick="openDetail(${p.id})">
+            <button class="wish-btn ${wished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWish(${p.id})">
+              <i class="fa-${wished ? 'solid' : 'regular'} fa-heart"></i>
+            </button>
+            <div class="prod-img">${p.emoji}</div>
+            <div class="prod-info">
+              <div class="prod-brand">${p.brand}</div>
+              <div class="prod-title">${p.title}</div>
+              <div class="prod-rating">${p.rating} <i class="fa-solid fa-star" style="font-size:8px;"></i></div>
+              <div class="price-row">
+                <span class="price-now">₹${p.price.toLocaleString('en-IN')}</span>
+                <span class="price-old">₹${p.oldPrice.toLocaleString('en-IN')}</span>
+                <span class="price-off">${off}% off</span>
+              </div>
+              <button class="add-btn" onclick="event.stopPropagation(); addToCart(${p.id})">Add to Cart</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleWish(id) {
+      if (wishlist.includes(id)) {
+        wishlist = wishlist.filter(x => x !== id);
+        showToast('Removed from Wishlist');
+      } else {
+        wishlist.push(id);
+        showToast('Added to Wishlist');
+      }
+      saveState();
+      renderProducts();
+    }
+
+    function addToCart(id) {
+      const existing = cart.find(i => i.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id, qty: 1 });
+      saveState();
+      showToast('Added to Cart!');
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      saveState();
+      openCart();
+    }
+
+    function openDetail(id) {
+      const p = products.find(x => x.id === id);
+      const off = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+      document.getElementById('detailBody').innerHTML = `
+        <div style="text-align:center;font-size:90px;background:#f8f9fa;border-radius:10px;padding:24px;margin-bottom:14px;">${p.emoji}</div>
+        <div style="font-size:12px;color:#878787;font-weight:700;">${p.brand} • ${p.category}</div>
+        <h3 style="font-size:18px;margin:4px 0 8px;">${p.title}</h3>
+        <div class="prod-rating" style="margin-bottom:10px;">${p.rating} ★</div>
+        <div class="price-row" style="margin-bottom:12px;">
+          <span class="price-now" style="font-size:22px;">₹${p.price.toLocaleString('en-IN')}</span>
+          <span class="price-old" style="font-size:14px;">₹${p.oldPrice.toLocaleString('en-IN')}</span>
+          <span class="price-off" style="font-size:14px;">${off}% off</span>
+        </div>
+        <p style="font-size:13px;color:#444;line-height:1.5;">${p.desc}</p>
+        <div class="summary-box">
+          <div><i class="fa-solid fa-truck" style="color:#2874f0;"></i> Free Delivery available</div>
+          <div style="margin-top:4px;"><i class="fa-solid fa-rotate-left" style="color:#2874f0;"></i> 7 Days Replacement Policy</div>
+        </div>
+      `;
+      document.getElementById('detailFoot').innerHTML = `
+        <button class="btn-blue" onclick="addToCart(${p.id}); closeModal('detailModal');">Add to Cart</button>
+        <button class="btn-orange" onclick="addToCart(${p.id}); closeModal('detailModal'); openCart();">Buy Now</button>
+      `;
+      openModal('detailModal');
+    }
+
+    function openCart() {
+      const body = document.getElementById('cartBody');
+      const foot = document.getElementById('cartFoot');
+      if (!cart.length) {
+        body.innerHTML = `<div class="empty-state"><i class="fa-solid fa-cart-shopping"></i><p>Your cart is empty!</p></div>`;
+        foot.innerHTML = `<button class="btn-blue" onclick="closeModal('cartModal')">Continue Shopping</button>`;
+      } else {
+        let mrp = 0, total = 0;
+        body.innerHTML = cart.map(item => {
+          const p = products.find(x => x.id === item.id);
+          mrp += p.oldPrice * item.qty;
+          total += p.price * item.qty;
+          return `
+            <div class="cart-item">
+              <div class="cart-emoji">${p.emoji}</div>
+              <div class="cart-details">
+                <div style="font-weight:600;font-size:14px;">${p.title}</div>
+                <div style="font-size:13px;margin-top:2px;"><b>₹${(p.price * item.qty).toLocaleString('en-IN')}</b> <span class="price-old">₹${(p.oldPrice * item.qty).toLocaleString('en-IN')}</span></div>
+                <div class="qty-row">
+                  <button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button>
+                  <span style="font-weight:600;font-size:13px;">${item.qty}</span>
+                  <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+                </div>
               </div>
             </div>
-            <div class="party-right">
-              <div class="party-bal ${cls}">${fmt(b)}</div>
-              <div class="party-tag">${tag}</div>
-            </div>
-          </div>`;
-      }).join("") : `<div class="empty">No customers yet. Tap <b>+ Add Customer</b> to start!</div>`;
-    }
-
-    function openPartyModal() {
-      document.getElementById("pName").value = "";
-      document.getElementById("pPhone").value = "";
-      openModal("partyModal");
-    }
-    function saveParty() {
-      const name = document.getElementById("pName").value.trim();
-      const phone = document.getElementById("pPhone").value.trim();
-      if (!name) return alert("Enter customer name!");
-      data.parties.unshift({ id: Date.now(), name, phone });
-      save(); closeModal("partyModal"); renderParties();
-    }
-
-    function openParty(id) {
-      activePartyId = id;
-      const p = data.parties.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById("partiesView").classList.add("hidden");
-      document.getElementById("summaryWrap").classList.add("hidden");
-      document.getElementById("addPartyFab").classList.add("hidden");
-      document.getElementById("bottomNav").classList.add("hidden");
-      document.getElementById("detailView").classList.remove("hidden");
-      document.getElementById("ledgerBar").classList.remove("hidden");
-      document.getElementById("backBtn").classList.remove("hidden");
-      document.getElementById("headerTitle").textContent = p.name;
-      document.getElementById("headerSub").textContent = p.phone || "Customer Ledger";
-      renderDetail();
-    }
-    function goHome() { switchTab("parties"); }
-
-    function renderDetail() {
-      const b = partyBalance(activePartyId);
-      const balEl = document.getElementById("custBal");
-      balEl.textContent = fmt(b);
-      balEl.className = "sum-val " + (b > 0 ? "c-green" : (b < 0 ? "c-red" : ""));
-      document.getElementById("custStatus").textContent = b > 0 ? "You will get" : (b < 0 ? "You will give" : "Settled");
-
-      const txs = data.txs.filter(t => t.pid === activePartyId).sort((a,b) => b.id - a.id);
-      document.getElementById("txList").innerHTML = txs.length ? txs.map(t => `
-        <div class="tx-row">
-          <div>
-            <div class="tx-note">${t.note || (t.type === "gave" ? "You Gave" : "You Got")}</div>
-            <div class="tx-date">${t.date}</div>
+          `;
+        }).join('') + `
+          <div class="summary-box">
+            <div class="summary-row"><span>Price (${cart.reduce((s,i)=>s+i.qty,0)} items)</span><span>₹${mrp.toLocaleString('en-IN')}</span></div>
+            <div class="summary-row"><span>Discount</span><span style="color:#388e3c;">− ₹${(mrp - total).toLocaleString('en-IN')}</span></div>
+            <div class="summary-row"><span>Delivery Charges</span><span style="color:#388e3c;">FREE</span></div>
+            <div class="summary-total"><span>Total Amount</span><span>₹${total.toLocaleString('en-IN')}</span></div>
           </div>
-          <div class="tx-amts">
-            <div class="tx-amt-box ${t.type === "gave" ? "c-red" : "c-green"}">${t.type === "gave" ? "−" : "+"}${fmt(t.amt)}</div>
-            <button class="del-btn" onclick="deleteTx(${t.id})">×</button>
-          </div>
-        </div>`).join("") : `<div class="empty">No entries yet. Use buttons below.</div>`;
+        `;
+        foot.innerHTML = `<button class="btn-orange" onclick="closeModal('cartModal'); openModal('checkoutModal');">Place Order</button>`;
+      }
+      openModal('cartModal');
     }
 
-    function openTxModal(type) {
-      txType = type;
-      document.getElementById("txModalTitle").textContent = type === "gave" ? "You Gave ₹ (Udhar Diya)" : "You Got ₹ (Jama Hua)";
-      document.getElementById("txAmt").value = "";
-      document.getElementById("txNote").value = "";
-      document.getElementById("txDate").value = new Date().toISOString().split("T")[0];
-      openModal("txModal");
-    }
-    function saveTx() {
-      const amt = Number(document.getElementById("txAmt").value);
-      const note = document.getElementById("txNote").value.trim();
-      const date = document.getElementById("txDate").value || new Date().toISOString().split("T")[0];
-      if (!amt || amt <= 0) return alert("Enter valid amount!");
-      data.txs.unshift({ id: Date.now(), pid: activePartyId, type: txType, amt, note, date });
-      save(); closeModal("txModal"); renderDetail();
-    }
-    function deleteTx(id) {
-      if (confirm("Delete this entry?")) { data.txs = data.txs.filter(t => t.id !== id); save(); renderDetail(); }
-    }
-
-    function sendWhatsApp() {
-      const p = data.parties.find(x => x.id === activePartyId);
-      const b = partyBalance(activePartyId);
-      if (!p || !p.phone) return alert("Add mobile number first!");
-      const clean = p.phone.replace(/\D/g, "").slice(-10);
-      const msg = b > 0
-        ? `Namaste ${p.name}, aapka ${fmt(b)} balance baaki hai (${data.bizName}). Kripya jaldi payment karein.`
-        : `Namaste ${p.name}, aapka hisab update hai (${data.bizName}).`;
-      window.open(`https://wa.me/91${clean}?text=${encodeURIComponent(msg)}`, "_blank");
-    }
-    function callCustomer() {
-      const p = data.parties.find(x => x.id === activePartyId);
-      if (!p || !p.phone) return alert("Add mobile number first!");
-      window.location.href = `tel:${p.phone}`;
-    }
-
-    function openCashModal(t) {
-      cbType = t;
-      document.getElementById("cbModalTitle").textContent = t === "in" ? "Cash In (+)" : "Cash Out (−)";
-      document.getElementById("cbAmt").value = "";
-      document.getElementById("cbNote").value = "";
-      openModal("cashModal");
-    }
-    function saveCash() {
-      const amt = Number(document.getElementById("cbAmt").value);
-      const note = document.getElementById("cbNote").value.trim() || (cbType === "in" ? "Cash In" : "Cash Out");
-      if (!amt || amt <= 0) return alert("Enter valid amount!");
-      data.cashbook.unshift({ id: Date.now(), type: cbType, amt, note, date: new Date().toISOString().split("T")[0] });
-      save(); closeModal("cashModal"); renderCashbook();
-    }
-    function renderCashbook() {
-      const cIn = data.cashbook.filter(c => c.type === "in").reduce((s, c) => s + c.amt, 0);
-      const cOut = data.cashbook.filter(c => c.type === "out").reduce((s, c) => s + c.amt, 0);
-      document.getElementById("cbIn").textContent = fmt(cIn);
-      document.getElementById("cbOut").textContent = fmt(cOut);
-      document.getElementById("cbList").innerHTML = data.cashbook.length ? data.cashbook.map(c => `
-        <div class="tx-row">
-          <div><div class="tx-note">${c.note}</div><div class="tx-date">${c.date}</div></div>
-          <div class="tx-amt-box ${c.type === "in" ? "c-green" : "c-red"}">${c.type === "in" ? "+" : "−"}${fmt(c.amt)}</div>
-        </div>`).join("") : `<div class="empty">No cashbook entries yet.</div>`;
-    }
-
-    function downloadBackup() {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "MeraKhata-Backup.json";
-      a.click();
-    }
-    function restoreBackup(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        try { data = JSON.parse(ev.target.result); save(); switchTab("parties"); alert("Backup Restored!"); }
-        catch { alert("Invalid file!"); }
+    function placeOrder() {
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const addr = document.getElementById('custAddr').value.trim();
+      if (!name || phone.length < 10 || !addr) {
+        showToast('Please fill valid name, phone & address');
+        return;
+      }
+      const total = cart.reduce((s, i) => s + products.find(p => p.id === i.id).price * i.qty, 0);
+      const order = {
+        id: 'SK' + Date.now().toString().slice(-6),
+        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+        name, phone, addr, total,
+        items: cart.map(i => ({ ...i, title: products.find(p => p.id === i.id).title, emoji: products.find(p => p.id === i.id).emoji }))
       };
-      r.readAsText(f);
+      orders.unshift(order);
+      cart = [];
+      saveState();
+      closeModal('checkoutModal');
+      showToast('Order Placed Successfully!');
+      openOrders();
     }
 
-    document.getElementById("headerTitle").textContent = data.bizName;
-    document.getElementById("langSelect").value = data.lang;
-    applyTheme();
-    changeLang(data.lang);
+    function openWishlist() {
+      const body = document.getElementById('wishBody');
+      if (!wishlist.length) {
+        body.innerHTML = `<div class="empty-state"><i class="fa-regular fa-heart"></i><p>No items in Wishlist</p></div>`;
+      } else {
+        body.innerHTML = wishlist.map(id => {
+          const p = products.find(x => x.id === id);
+          return `
+            <div class="cart-item">
+              <div class="cart-emoji">${p.emoji}</div>
+              <div class="cart-details">
+                <div style="font-weight:600;font-size:14px;">${p.title}</div>
+                <div style="font-size:14px;font-weight:700;margin:4px 0;">₹${p.price.toLocaleString('en-IN')}</div>
+                <div style="display:flex;gap:8px;">
+                  <button class="add-btn" style="width:auto;padding:5px 12px;" onclick="addToCart(${p.id}); closeModal('wishModal');">Add to Cart</button>
+                  <button class="qty-btn" style="width:auto;padding:0 10px;" onclick="toggleWish(${p.id}); openWishlist();">Remove</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      openModal('wishModal');
+    }
+
+    function openOrders() {
+      const body = document.getElementById('ordersBody');
+      if (!orders.length) {
+        body.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>No orders placed yet</p></div>`;
+      } else {
+        body.innerHTML = orders.map(o => `
+          <div class="summary-box" style="margin-top:0;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;">
+              <span>Order #${o.id}</span>
+              <span style="color:#388e3c;">Confirmed</span>
+            </div>
+            <div style="font-size:11px;color:#666;margin-bottom:6px;">${o.date} • ${o.name}</div>
+            ${o.items.map(i => `<div style="font-size:13px;margin:2px 0;">${i.emoji} ${i.title} × ${i.qty}</div>`).join('')}
+            <div class="summary-total" style="font-size:13px;"><span>Total (COD)</span><span>₹${o.total.toLocaleString('en-IN')}</span></div>
+          </div>
+        `).join('');
+      }
+      openModal('ordersModal');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    renderCategories();
+    renderProducts();
+    updateBadges();
   </script>
 </body>
 </html>
