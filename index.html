@@ -70,7 +70,9 @@
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #0d9488, #0f766e);
       color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 17px;
+      overflow: hidden;
     }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; }
     .brand-title { font-weight: 700; font-size: 16px; }
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .month-picker {
@@ -84,20 +86,6 @@
     }
 
     .container { max-width: 640px; margin: 0 auto; padding: 14px; }
-
-    /* Top Tabs */
-    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tabs { display: flex; background: var(--surface); border: 1px solid var(--border); padding: 3px; border-radius: 12px; gap: 3px; }
-    .tab-btn {
-      border: none; background: transparent; padding: 7px 13px; border-radius: 9px;
-      font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
-    }
-    .tab-btn.active { background: var(--primary); color: #fff; }
-    .action-row { display: flex; gap: 6px; }
-    .sm-btn {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text);
-    }
 
     /* Summary Cards */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 14px; }
@@ -153,12 +141,13 @@
     .entry-left { display: flex; flex-direction: column; gap: 3px; }
     .entry-title { font-size: 14px; font-weight: 600; }
     .entry-sub { font-size: 11px; color: var(--muted); }
-    .entry-right { text-align: right; display: flex; align-items: center; gap: 9px; }
-    .entry-amt { font-size: 15px; font-weight: 800; }
+    .entry-right { text-align: right; display: flex; align-items: center; gap: 6px; }
+    .entry-amt { font-size: 15px; font-weight: 800; margin-right: 4px; }
+    .edit-btn { background: var(--surface); color: var(--primary); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .del-btn { background: var(--danger-bg); color: var(--danger); border: none; border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .empty { text-align: center; padding: 28px 10px; color: var(--muted); font-size: 13px; }
 
-    /* Reports */
+    /* Reports / Profit */
     .rep-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
     .rep-row:last-child { border-bottom: none; }
     .pdf-btn {
@@ -166,7 +155,14 @@
       border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 12px;
     }
 
-    /* Settings */
+    /* Settings & Profile */
+    .profile-card { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 50%; background: var(--surface);
+      border: 2px solid var(--primary); display: grid; place-items: center; font-size: 24px;
+      font-weight: 800; color: var(--primary); overflow: hidden; flex-shrink: 0;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .setting-row {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 0; border-bottom: 1px solid var(--border); gap: 10px;
@@ -183,11 +179,24 @@
       background: var(--danger-bg); color: var(--danger); font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    /* FAB */
-    .fab {
-      position: fixed; right: 20px; bottom: 22px; width: 58px; height: 58px; border-radius: 18px;
-      background: var(--primary); color: #fff; border: none; font-size: 30px;
-      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.35); cursor: pointer; display: grid; place-items: center; z-index: 50;
+    /* Bottom Navigation (Instagram Style) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-around;
+      z-index: 60; padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-item {
+      flex: 1; background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 10.5px; font-weight: 600; cursor: pointer; height: 100%;
+    }
+    .nav-item .nav-icon { font-size: 20px; line-height: 1; }
+    .nav-item.active { color: var(--primary); }
+    .nav-add-btn {
+      width: 46px; height: 46px; border-radius: 14px; background: var(--primary);
+      color: #fff; border: none; font-size: 26px; display: grid; place-items: center;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.35); cursor: pointer;
     }
 
     /* Modal */
@@ -218,7 +227,7 @@
 
     /* Print / PDF */
     @media print {
-      .app-header, .top-bar, .fab, .del-btn, .pdf-btn, .no-print { display: none !important; }
+      .app-header, .bottom-nav, .edit-btn, .del-btn, .pdf-btn, .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; padding: 0; }
       .section-card, .stat-card, .entry-item { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
     }
@@ -230,8 +239,8 @@
   <div class="auth-screen" id="authScreen">
     <div class="auth-card">
       <div class="auth-logo">₹</div>
-      <h1 id="authTitle">KharchaBook Login</h1>
-      <p id="authSub">Apna account banayein ya login karein taaki purana hisab kitab mil sake.</p>
+      <h1 data-i18n="auth_title">KharchaBook Login</h1>
+      <p data-i18n="auth_sub">Apna account banayein ya login karein taaki purana hisab kitab mil sake.</p>
       <div class="form-group">
         <label class="form-label" data-i18n="lbl_username">Username / Mobile Number</label>
         <input type="text" class="input" id="loginUser" placeholder="e.g. anshul123" />
@@ -242,7 +251,7 @@
       </div>
       <button class="save-btn" onclick="handleLogin()" data-i18n="btn_login">Login / Account Banayein</button>
       <div class="auth-note" data-i18n="auth_note">
-        Data is device par surakshit rehta hai. Naye phone par purana hisab laane ke liye Settings se Backup download karein.
+        Data is device par surakshit rehta hai. Backup & Restore ke liye Settings mein Google Drive ya Mobile Folder use karein.
       </div>
     </div>
   </div>
@@ -250,7 +259,7 @@
   <!-- HEADER -->
   <header class="app-header">
     <div class="brand">
-      <div class="brand-icon">₹</div>
+      <div class="brand-icon" id="headerAvatar">₹</div>
       <div>
         <div class="brand-title">KharchaBook</div>
         <div style="font-size:10px;color:var(--muted);" id="activeUserLabel">User</div>
@@ -267,20 +276,9 @@
   </header>
 
   <main class="container">
-    <div class="top-bar">
-      <div class="tabs">
-        <button class="tab-btn active" id="tabHisab" onclick="switchTab('hisab')" data-i18n="tab_hisab">Hisab</button>
-        <button class="tab-btn" id="tabReports" onclick="switchTab('reports')" data-i18n="tab_reports">Reports</button>
-        <button class="tab-btn" id="tabSettings" onclick="switchTab('settings')" data-i18n="tab_settings">Settings</button>
-      </div>
-      <div class="action-row">
-        <button class="sm-btn" onclick="downloadCSV()">⬇ CSV</button>
-        <button class="sm-btn" onclick="downloadPDF()">📄 PDF</button>
-      </div>
-    </div>
 
-    <!-- HISAB VIEW -->
-    <div id="hisabView">
+    <!-- HOME / HISAB VIEW -->
+    <div id="homeView">
       <div class="grid-2">
         <div class="stat-card">
           <div class="stat-head">
@@ -317,7 +315,17 @@
         </div>
       </div>
 
-      <!-- PROFESSIONAL SEARCH & FILTER -->
+      <div class="section-card">
+        <div class="section-head">
+          <span class="section-title" data-i18n="recent_title">Recent Entries</span>
+          <button class="edit-budget" onclick="switchTab('history')" data-i18n="see_all">Sabhi Dekhein ›</button>
+        </div>
+        <div id="recentList"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY & SEARCH VIEW -->
+    <div id="historyView" class="hidden">
       <div class="section-card no-print">
         <div class="search-box">
           <span class="search-icon">🔍</span>
@@ -331,33 +339,21 @@
             <option value="income" data-i18n="opt_inc">Sirf Aamdani</option>
           </select>
           <select class="select" id="catFilter" onchange="render()"></select>
-          <select class="select" id="modeFilter" onchange="render()">
-            <option value="all" data-i18n="opt_all_mode">Sabhi Mode</option>
-            <option value="UPI">UPI</option>
-            <option value="Cash">Cash</option>
-            <option value="Card/Bank">Card/Bank</option>
-          </select>
-          <select class="select" id="sortFilter" onchange="render()">
-            <option value="newest" data-i18n="sort_new">Naya Pehle</option>
-            <option value="oldest" data-i18n="sort_old">Purana Pehle</option>
-            <option value="high" data-i18n="sort_high">Zyada Rakam</option>
-            <option value="low" data-i18n="sort_low">Kam Rakam</option>
-          </select>
         </div>
       </div>
 
       <div class="list-meta">
         <span id="entryCount">0 entries</span>
-        <span id="filteredSum">Total: ₹0</span>
+        <span id="filteredSum">Net: ₹0</span>
       </div>
       <div id="entryList"></div>
     </div>
 
-    <!-- REPORTS VIEW -->
-    <div id="reportsView" class="hidden">
+    <!-- PROFIT / REPORTS VIEW -->
+    <div id="profitView" class="hidden">
       <button class="pdf-btn no-print" onclick="downloadPDF()" data-i18n="btn_pdf_report">📄 Report PDF Download Karein</button>
       <div class="section-card">
-        <div class="section-head"><span class="section-title" data-i18n="rep_summary">Monthly Summary</span></div>
+        <div class="section-head"><span class="section-title" data-i18n="rep_summary">Monthly Profit / Summary</span></div>
         <div id="summaryReport"></div>
       </div>
       <div class="section-card">
@@ -370,18 +366,30 @@
       </div>
     </div>
 
-    <!-- SETTINGS VIEW -->
+    <!-- SETTINGS & PROFILE VIEW -->
     <div id="settingsView" class="hidden">
       <div class="section-card">
-        <div class="section-head"><span class="section-title" data-i18n="set_prefs">App Preferences</span></div>
+        <div class="profile-card">
+          <div class="avatar" id="profileAvatar">₹</div>
+          <div style="flex:1;">
+            <b id="accUserTitle" style="font-size:16px;display:block;">User</b>
+            <span style="font-size:12px;color:var(--muted);" data-i18n="profile_sub">Apni profile photo lagayein</span>
+            <div style="margin-top:8px;">
+              <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="uploadProfilePhoto(event)" />
+              <button class="btn-outline" onclick="document.getElementById('photoInput').click()" data-i18n="btn_add_photo">📷 Photo Add / Change</button>
+            </div>
+          </div>
+        </div>
+
         <div class="setting-row">
           <div class="setting-info">
             <b data-i18n="set_lang_t">Language (Bhasha)</b>
-            <span data-i18n="set_lang_d">Hindi ya English chunein</span>
+            <span data-i18n="set_lang_d">English, Hinglish ya Hindi chunein</span>
           </div>
-          <select class="select" style="width:120px;" id="langSelect" onchange="changeLanguage(this.value)">
-            <option value="hi">Hindi (Hinglish)</option>
+          <select class="select" style="width:125px;" id="langSelect" onchange="changeLanguage(this.value)">
+            <option value="hinglish">Hinglish</option>
             <option value="en">English</option>
+            <option value="hi">हिन्दी (Hindi)</option>
           </select>
         </div>
         <div class="setting-row">
@@ -404,15 +412,22 @@
         <div class="section-head"><span class="section-title" data-i18n="set_backup">Backup & Restore</span></div>
         <div class="setting-row">
           <div class="setting-info">
-            <b data-i18n="set_exp_t">Backup Download (JSON)</b>
-            <span data-i18n="set_exp_d">Saare data ki file save karein</span>
+            <b data-i18n="set_gd_t">Google Drive Backup</b>
+            <span data-i18n="set_gd_d">File save karein aur Drive mein upload/share karein</span>
           </div>
-          <button class="btn-outline" onclick="downloadBackup()">⬇ Backup</button>
+          <button class="btn-outline" onclick="backupToGoogleDrive()">☁ Drive</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <b data-i18n="set_exp_t">Mobile Folder Backup</b>
+            <span data-i18n="set_exp_d">Phone storage mein JSON file save karein</span>
+          </div>
+          <button class="btn-outline" onclick="downloadBackup()">⬇ Save File</button>
         </div>
         <div class="setting-row">
           <div class="setting-info">
             <b data-i18n="set_imp_t">Restore Backup</b>
-            <span data-i18n="set_imp_d">Purani JSON file se data wapas layein</span>
+            <span data-i18n="set_imp_d">Mobile folder ya Drive se JSON file chunein</span>
           </div>
           <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="restoreBackup(event)" />
           <button class="btn-outline" onclick="document.getElementById('restoreInput').click()">⬆ Restore</button>
@@ -423,7 +438,7 @@
         <div class="section-head"><span class="section-title" data-i18n="set_account">Account</span></div>
         <div class="setting-row">
           <div class="setting-info">
-            <b id="accUserTitle">User</b>
+            <b data-i18n="btn_logout">Logout</b>
             <span data-i18n="set_logout_d">Doosre account se login karein</span>
           </div>
           <button class="btn-danger" onclick="logout()" data-i18n="btn_logout">Logout</button>
@@ -439,13 +454,32 @@
     </div>
   </main>
 
-  <button class="fab no-print" onclick="openModal()">+</button>
+  <!-- INSTAGRAM STYLE BOTTOM NAVIGATION -->
+  <nav class="bottom-nav no-print">
+    <button class="nav-item active" id="navHome" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span data-i18n="nav_home">Home</span>
+    </button>
+    <button class="nav-item" id="navHistory" onclick="switchTab('history')">
+      <span class="nav-icon">📜</span>
+      <span data-i18n="nav_history">History</span>
+    </button>
+    <button class="nav-add-btn" onclick="openModal()" title="Add">+</button>
+    <button class="nav-item" id="navProfit" onclick="switchTab('profit')">
+      <span class="nav-icon">📊</span>
+      <span data-i18n="nav_profit">Profit</span>
+    </button>
+    <button class="nav-item" id="navSettings" onclick="switchTab('settings')">
+      <span class="nav-icon">⚙️</span>
+      <span data-i18n="nav_settings">Settings</span>
+    </button>
+  </nav>
 
-  <!-- ADD ENTRY MODAL -->
+  <!-- ADD / EDIT ENTRY MODAL -->
   <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
     <div class="modal">
       <div class="modal-title">
-        <span data-i18n="modal_add">Nayi Entry Jodein</span>
+        <span id="modalTitleText" data-i18n="modal_add">Nayi Entry Jodein</span>
         <button onclick="closeModal()" style="border:none;background:none;font-size:22px;cursor:pointer;color:var(--text);">×</button>
       </div>
       <div class="type-toggle">
@@ -489,62 +523,99 @@
     ];
 
     const I18N = {
-      hi: {
+      hinglish: {
+        auth_title: "KharchaBook Login", auth_sub: "Apna account banayein ya login karein taaki purana hisab kitab mil sake.",
         lbl_username: "Username / Mobile Number", lbl_pin: "4-Digit PIN / Password",
         btn_login: "Login / Account Banayein",
-        auth_note: "Data is device par surakshit rehta hai. Naye phone par purana hisab laane ke liye Settings se Backup download karein.",
-        tab_hisab: "Hisab", tab_reports: "Reports", tab_settings: "Settings",
+        auth_note: "Data is device par surakshit rehta hai. Backup & Restore ke liye Settings mein Google Drive ya Mobile Folder use karein.",
+        nav_home: "Home", nav_history: "History", nav_profit: "Profit", nav_settings: "Settings",
         card_today_exp: "Aaj ka Kharcha", card_month_inc: "Mahine ki Aamdani",
         card_month_exp: "Mahine ka Kharcha", card_balance: "Bachat (Balance)",
-        btn_budget: "Budget", opt_all_type: "Sabhi Type", opt_exp: "Sirf Kharcha", opt_inc: "Sirf Aamdani",
-        opt_all_mode: "Sabhi Mode", sort_new: "Naya Pehle", sort_old: "Purana Pehle",
-        sort_high: "Zyada Rakam", sort_low: "Kam Rakam", btn_pdf_report: "📄 Report PDF Download Karein",
-        rep_summary: "Monthly Summary", rep_cat: "Category-wise Kharcha", rep_mode: "Payment Mode Summary",
-        set_prefs: "App Preferences", set_lang_t: "Language (Bhasha)", set_lang_d: "Hindi ya English chunein",
+        btn_budget: "Budget", recent_title: "Recent Entries", see_all: "Sabhi Dekhein ›",
+        opt_all_type: "Sabhi Type", opt_exp: "Sirf Kharcha", opt_inc: "Sirf Aamdani",
+        btn_pdf_report: "📄 Report PDF Download Karein",
+        rep_summary: "Monthly Profit / Summary", rep_cat: "Category-wise Kharcha", rep_mode: "Payment Mode Summary",
+        profile_sub: "Apni profile photo lagayein", btn_add_photo: "📷 Photo Add / Change",
+        set_lang_t: "Language (Bhasha)", set_lang_d: "English, Hinglish ya Hindi chunein",
         set_theme_t: "Theme Mode", set_theme_d: "Light ya Dark mode badlein",
         set_budget_t: "Monthly Budget", btn_edit: "Badlein", set_backup: "Backup & Restore",
-        set_exp_t: "Backup Download (JSON)", set_exp_d: "Saare data ki file save karein",
-        set_imp_t: "Restore Backup", set_imp_d: "Purani JSON file se data wapas layein",
+        set_gd_t: "Google Drive Backup", set_gd_d: "File save karein aur Drive mein upload/share karein",
+        set_exp_t: "Mobile Folder Backup", set_exp_d: "Phone storage mein JSON file save karein",
+        set_imp_t: "Restore Backup", set_imp_d: "Mobile folder ya Drive se JSON file chunein",
         set_account: "Account", set_logout_d: "Doosre account se login karein", btn_logout: "Logout",
         set_clear_t: "Reset All Data", set_clear_d: "Is account ki sabhi entries hatayein", btn_clear: "Clear",
-        modal_add: "Nayi Entry Jodein", opt_exp_btn: "Kharcha (-)", opt_inc_btn: "Aamdani (+)",
+        modal_add: "Nayi Entry Jodein", modal_edit: "Entry Edit Karein",
+        opt_exp_btn: "Kharcha (-)", opt_inc_btn: "Aamdani (+)",
         lbl_amount: "Rakam (₹)", lbl_note: "Kiska / Note", lbl_cat: "Category",
         lbl_mode: "Payment Mode", lbl_date: "Tarikh (Date)", btn_save: "Save Entry",
-        all_cats: "Saari Categories"
+        all_cats: "Saari Categories", edit_lbl: "Edit"
       },
       en: {
+        auth_title: "KharchaBook Login", auth_sub: "Sign in or create an account to view your records.",
         lbl_username: "Username / Mobile Number", lbl_pin: "4-Digit PIN / Password",
         btn_login: "Login / Create Account",
-        auth_note: "Data stays securely on this device. Use Backup in Settings to transfer records to another phone.",
-        tab_hisab: "Ledger", tab_reports: "Reports", tab_settings: "Settings",
+        auth_note: "Data is stored safely on this device. Use Google Drive or Mobile Folder in Settings for backup & restore.",
+        nav_home: "Home", nav_history: "History", nav_profit: "Profit", nav_settings: "Settings",
         card_today_exp: "Today's Expense", card_month_inc: "Monthly Income",
         card_month_exp: "Monthly Expense", card_balance: "Net Balance",
-        btn_budget: "Budget", opt_all_type: "All Types", opt_exp: "Expense Only", opt_inc: "Income Only",
-        opt_all_mode: "All Modes", sort_new: "Newest First", sort_old: "Oldest First",
-        sort_high: "Highest Amount", sort_low: "Lowest Amount", btn_pdf_report: "📄 Download PDF Report",
-        rep_summary: "Monthly Summary", rep_cat: "Category-wise Expense", rep_mode: "Payment Mode Summary",
-        set_prefs: "App Preferences", set_lang_t: "Language", set_lang_d: "Switch between Hindi and English",
+        btn_budget: "Budget", recent_title: "Recent Entries", see_all: "View All ›",
+        opt_all_type: "All Types", opt_exp: "Expense Only", opt_inc: "Income Only",
+        btn_pdf_report: "📄 Download PDF Report",
+        rep_summary: "Monthly Profit / Summary", rep_cat: "Category-wise Expense", rep_mode: "Payment Mode Summary",
+        profile_sub: "Add your profile photo", btn_add_photo: "📷 Add / Change Photo",
+        set_lang_t: "Language", set_lang_d: "Choose English, Hinglish, or Hindi",
         set_theme_t: "Theme Mode", set_theme_d: "Switch Light or Dark theme",
         set_budget_t: "Monthly Budget", btn_edit: "Edit", set_backup: "Backup & Restore",
-        set_exp_t: "Download Backup (JSON)", set_exp_d: "Save a file of all your records",
-        set_imp_t: "Restore Backup", set_imp_d: "Restore data from a JSON file",
+        set_gd_t: "Google Drive Backup", set_gd_d: "Save file and upload/share to Drive",
+        set_exp_t: "Mobile Folder Backup", set_exp_d: "Save JSON backup file on phone",
+        set_imp_t: "Restore Backup", set_imp_d: "Choose JSON file from phone or Drive",
         set_account: "Account", set_logout_d: "Switch to another account", btn_logout: "Logout",
         set_clear_t: "Reset All Data", set_clear_d: "Delete all entries for this account", btn_clear: "Clear",
-        modal_add: "Add New Entry", opt_exp_btn: "Expense (-)", opt_inc_btn: "Income (+)",
+        modal_add: "Add New Entry", modal_edit: "Edit Entry",
+        opt_exp_btn: "Expense (-)", opt_inc_btn: "Income (+)",
         lbl_amount: "Amount (₹)", lbl_note: "Note / Title", lbl_cat: "Category",
         lbl_mode: "Payment Mode", lbl_date: "Date", btn_save: "Save Entry",
-        all_cats: "All Categories"
+        all_cats: "All Categories", edit_lbl: "Edit"
+      },
+      hi: {
+        auth_title: "खर्चाबुक लॉगिन", auth_sub: "अपना अकाउंट बनाएं या लॉगिन करें ताकि पुराना हिसाब किताब मिल सके।",
+        lbl_username: "यूज़रनेम / मोबाइल नंबर", lbl_pin: "4-अंकों का पिन / पासवर्ड",
+        btn_login: "लॉगिन / अकाउंट बनाएं",
+        auth_note: "डेटा इस डिवाइस पर सुरक्षित रहता है। बैकअप और रिस्टोर के लिए सेटिंग्स में Google Drive या मोबाइल फ़ोल्डर चुनें।",
+        nav_home: "होम", nav_history: "हिस्ट्री", nav_profit: "प्रॉफ़िट", nav_settings: "सेटिंग्स",
+        card_today_exp: "आज का खर्चा", card_month_inc: "महीने की आमदनी",
+        card_month_exp: "महीने का खर्चा", card_balance: "बचत (बैलेंस)",
+        btn_budget: "बजट", recent_title: "हाल की एंट्री", see_all: "सभी देखें ›",
+        opt_all_type: "सभी प्रकार", opt_exp: "सिर्फ़ खर्चा", opt_inc: "सिर्फ़ आमदनी",
+        btn_pdf_report: "📄 रिपोर्ट PDF डाउनलोड करें",
+        rep_summary: "मासिक प्रॉफ़िट / सारांश", rep_cat: "कैटेगरी के अनुसार खर्चा", rep_mode: "पेमेंट मोड सारांश",
+        profile_sub: "अपनी प्रोफ़ाइल फ़ोटो लगाएं", btn_add_photo: "📷 फ़ोटो जोड़ें / बदलें",
+        set_lang_t: "भाषा (Language)", set_lang_d: "अंग्रेज़ी, हिंग्लिश या हिन्दी चुनें",
+        set_theme_t: "थीम मोड", set_theme_d: "लाइट या डार्क मोड बदलें",
+        set_budget_t: "मासिक बजट", btn_edit: "बदलें", set_backup: "बैकअप और रिस्टोर",
+        set_gd_t: "Google Drive बैकअप", set_gd_d: "फ़ाइल सेव करके Drive में अपलोड/शेयर करें",
+        set_exp_t: "मोबाइल फ़ोल्डर बैकअप", set_exp_d: "फ़ोन स्टोरेज में JSON फ़ाइल सेव करें",
+        set_imp_t: "बैकअप रिस्टोर करें", set_imp_d: "मोबाइल फ़ोल्डर या Drive से JSON फ़ाइल चुनें",
+        set_account: "अकाउंट", set_logout_d: "दूसरे अकाउंट से लॉगिन करें", btn_logout: "लॉगआउट",
+        set_clear_t: "सारा डेटा हटाएं", set_clear_d: "इस अकाउंट की सभी एंट्री हटाएं", btn_clear: "साफ़ करें",
+        modal_add: "नई एंट्री जोड़ें", modal_edit: "एंट्री बदलें",
+        opt_exp_btn: "खर्चा (-)", opt_inc_btn: "आमदनी (+)",
+        lbl_amount: "रकम (₹)", lbl_note: "किसका / नोट", lbl_cat: "कैटेगरी",
+        lbl_mode: "पेमेंट मोड", lbl_date: "तारीख़", btn_save: "एंट्री सेव करें",
+        all_cats: "सभी कैटेगरी", edit_lbl: "बदलें"
       }
     };
 
     let state = {
       user: localStorage.getItem("kb_active_user") || "",
-      lang: localStorage.getItem("kb_lang") || "hi",
+      lang: localStorage.getItem("kb_lang") || "hinglish",
       theme: localStorage.getItem("kb_theme") || "light",
       entries: [],
       budget: 15000,
+      avatar: "",
       viewDate: new Date(),
-      modalType: "expense"
+      modalType: "expense",
+      editingId: null
     };
 
     function userKey(suffix) { return `kb_u_${state.user}_${suffix}`; }
@@ -586,6 +657,31 @@
       applyTheme();
     }
 
+    function renderAvatar() {
+      const pEl = document.getElementById("profileAvatar");
+      const hEl = document.getElementById("headerAvatar");
+      if (state.avatar) {
+        pEl.innerHTML = `<img src="${state.avatar}" alt="Profile" />`;
+        hEl.innerHTML = `<img src="${state.avatar}" alt="Profile" />`;
+      } else {
+        const init = state.user ? state.user[0].toUpperCase() : "₹";
+        pEl.textContent = init;
+        hEl.textContent = "₹";
+      }
+    }
+
+    function uploadProfilePhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.avatar = e.target.result;
+        localStorage.setItem(userKey("avatar"), state.avatar);
+        renderAvatar();
+      };
+      reader.readAsDataURL(file);
+    }
+
     function loadUserData() {
       if (!state.user) {
         document.getElementById("authScreen").classList.remove("hidden");
@@ -596,6 +692,8 @@
       document.getElementById("accUserTitle").textContent = state.user;
       state.entries = JSON.parse(localStorage.getItem(userKey("entries")) || "[]");
       state.budget = Number(localStorage.getItem(userKey("budget")) || 15000);
+      state.avatar = localStorage.getItem(userKey("avatar")) || "";
+      renderAvatar();
       render();
     }
 
@@ -607,9 +705,9 @@
     function handleLogin() {
       const u = document.getElementById("loginUser").value.trim().toLowerCase();
       const p = document.getElementById("loginPin").value.trim();
-      if (!u || p.length < 4) { alert(state.lang === "hi" ? "Username aur 4-digit PIN dalein!" : "Enter username and 4-digit PIN!"); return; }
+      if (!u || p.length < 4) { alert(state.lang === "en" ? "Enter username and 4-digit PIN!" : "Username aur 4-digit PIN dalein!"); return; }
       const savedPin = localStorage.getItem(`kb_pin_${u}`);
-      if (savedPin && savedPin !== p) { alert(state.lang === "hi" ? "Galat PIN!" : "Incorrect PIN!"); return; }
+      if (savedPin && savedPin !== p) { alert(state.lang === "en" ? "Incorrect PIN!" : "Galat PIN!"); return; }
       localStorage.setItem(`kb_pin_${u}`, p);
       state.user = u;
       localStorage.setItem("kb_active_user", u);
@@ -631,29 +729,47 @@
     }
 
     function switchTab(tab) {
-      ["hisab","reports","settings"].forEach(t => {
+      ["home","history","profit","settings"].forEach(t => {
         document.getElementById(t + "View").classList.toggle("hidden", t !== tab);
-        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+        document.getElementById("nav" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
       });
-      if (tab === "reports") renderReports();
+      if (tab === "profit") renderReports();
     }
 
     function setType(t) {
       state.modalType = t;
       document.getElementById("btnExp").className = "type-btn" + (t === "expense" ? " active-exp" : "");
       document.getElementById("btnInc").className = "type-btn" + (t === "income" ? " active-inc" : "");
-      if (t === "income") document.getElementById("mCat").value = "Salary/Aamdani";
+      if (t === "income" && !state.editingId) document.getElementById("mCat").value = "Salary/Aamdani";
     }
 
-    function openModal() {
-      document.getElementById("mAmount").value = "";
-      document.getElementById("mNote").value = "";
-      document.getElementById("mDate").value = new Date().toISOString().split("T")[0];
-      setType("expense");
+    function openModal(editId = null) {
+      const dict = I18N[state.lang];
+      state.editingId = editId;
+      if (editId) {
+        const e = state.entries.find(x => x.id === editId);
+        if (!e) return;
+        document.getElementById("modalTitleText").textContent = dict.modal_edit;
+        document.getElementById("mAmount").value = e.amount;
+        document.getElementById("mNote").value = e.note;
+        document.getElementById("mCat").value = e.category;
+        document.getElementById("mMode").value = e.mode;
+        document.getElementById("mDate").value = e.date;
+        setType(e.type);
+      } else {
+        document.getElementById("modalTitleText").textContent = dict.modal_add;
+        document.getElementById("mAmount").value = "";
+        document.getElementById("mNote").value = "";
+        document.getElementById("mDate").value = new Date().toISOString().split("T")[0];
+        setType("expense");
+      }
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
-    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+    function closeModal() {
+      state.editingId = null;
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
 
     function saveEntry() {
       const amount = Number(document.getElementById("mAmount").value);
@@ -661,20 +777,26 @@
       const category = document.getElementById("mCat").value;
       const mode = document.getElementById("mMode").value;
       const date = document.getElementById("mDate").value || new Date().toISOString().split("T")[0];
-      if (!amount || amount <= 0) { alert(state.lang === "hi" ? "Sahi rakam dalein!" : "Enter a valid amount!"); return; }
-      state.entries.unshift({ id: Date.now(), type: state.modalType, amount, note, category, mode, date });
+      if (!amount || amount <= 0) { alert(state.lang === "en" ? "Enter a valid amount!" : "Sahi rakam dalein!"); return; }
+
+      if (state.editingId) {
+        const idx = state.entries.findIndex(e => e.id === state.editingId);
+        if (idx !== -1) state.entries[idx] = { id: state.editingId, type: state.modalType, amount, note, category, mode, date };
+      } else {
+        state.entries.unshift({ id: Date.now(), type: state.modalType, amount, note, category, mode, date });
+      }
       saveData(); closeModal(); render();
     }
 
     function deleteEntry(id) {
-      if (confirm(state.lang === "hi" ? "Ye entry hatayein?" : "Delete this entry?")) {
+      if (confirm(state.lang === "en" ? "Delete this entry?" : "Ye entry hatayein?")) {
         state.entries = state.entries.filter(e => e.id !== id);
         saveData(); render();
       }
     }
 
     function editBudget() {
-      const val = prompt(state.lang === "hi" ? "Naya Monthly Budget (₹) dalein:" : "Enter new Monthly Budget (₹):", state.budget);
+      const val = prompt(state.lang === "en" ? "Enter new Monthly Budget (₹):" : "Naya Monthly Budget (₹) dalein:", state.budget);
       const num = Number(val);
       if (num > 0) { state.budget = num; saveData(); render(); }
     }
@@ -699,10 +821,27 @@
       });
     }
 
+    function entryCardHTML(e) {
+      const dict = I18N[state.lang];
+      return `
+        <div class="entry-item">
+          <div class="entry-left">
+            <div class="entry-title">${e.note}</div>
+            <div class="entry-sub">${e.category} • ${e.mode} • ${e.date}</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amt ${e.type === 'expense' ? 'val-red' : 'val-green'}">${e.type === 'expense' ? '-' : '+'}${fmt(e.amount)}</div>
+            <button class="edit-btn" onclick="openModal(${e.id})">${dict.edit_lbl}</button>
+            <button class="del-btn" onclick="deleteEntry(${e.id})">×</button>
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       const y = state.viewDate.getFullYear(), m = state.viewDate.getMonth();
       document.getElementById("monthLabel").textContent = `${MONTHS[m]} ${y}`;
-      const monthEntries = getMonthEntries();
+      const monthEntries = getMonthEntries().sort((a,b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
       const todayStr = new Date().toISOString().split("T")[0];
 
       const todayExp = state.entries.filter(e => e.type === "expense" && e.date === todayStr).reduce((s, e) => s + e.amount, 0);
@@ -715,53 +854,41 @@
       const pct = state.budget > 0 ? Math.min(100, Math.round((monthExp / state.budget) * 100)) : 0;
 
       document.getElementById("todayExp").textContent = fmt(todayExp);
-      document.getElementById("todayIncSub").textContent = `${state.lang === "hi" ? "Aaj Aaya" : "Today In"}: ${fmt(todayInc)}`;
+      document.getElementById("todayIncSub").textContent = `${state.lang === "en" ? "Today In" : "Aaj Aaya"}: ${fmt(todayInc)}`;
       document.getElementById("monthInc").textContent = fmt(monthInc);
       document.getElementById("monthIncCount").textContent = `${monthIncEntries.length} entries`;
       document.getElementById("monthExp").textContent = fmt(monthExp);
-      document.getElementById("avgDay").textContent = `Avg ${fmt(Math.round(monthExp / Math.max(1, daysPassed)))} / ${state.lang === "hi" ? "din" : "day"}`;
+      document.getElementById("avgDay").textContent = `Avg ${fmt(Math.round(monthExp / Math.max(1, daysPassed)))} / ${state.lang === "en" ? "day" : "din"}`;
       document.getElementById("balanceVal").textContent = fmt(balance);
       document.getElementById("balanceVal").className = "stat-val " + (balance >= 0 ? "val-green" : "val-red");
       document.getElementById("budgetBar").style.width = pct + "%";
       document.getElementById("budgetSub").textContent = `${pct}% (${fmt(state.budget)})`;
       document.getElementById("setBudgetText").textContent = fmt(state.budget);
 
+      // Home Recent List (top 5)
+      const recentEl = document.getElementById("recentList");
+      recentEl.innerHTML = monthEntries.length
+        ? monthEntries.slice(0, 5).map(entryCardHTML).join("")
+        : `<div class="empty">${state.lang === "en" ? "No entries yet. Tap + to add." : "Koi entry nahi hai. Niche + daba kar jodein."}</div>`;
+
+      // History Filtered List
       const q = document.getElementById("searchInput").value.toLowerCase();
       const tf = document.getElementById("typeFilter").value;
       const cf = document.getElementById("catFilter").value;
-      const mf = document.getElementById("modeFilter").value;
-      const sf = document.getElementById("sortFilter").value;
 
-      let filtered = monthEntries.filter(e => {
+      const filtered = monthEntries.filter(e => {
         if (tf !== "all" && e.type !== tf) return false;
         if (cf !== "all" && e.category !== cf) return false;
-        if (mf !== "all" && e.mode !== mf) return false;
         if (q && !(e.note.toLowerCase().includes(q) || e.category.toLowerCase().includes(q) || e.mode.toLowerCase().includes(q))) return false;
         return true;
       });
 
-      if (sf === "oldest") filtered.sort((a,b) => new Date(a.date) - new Date(b.date));
-      else if (sf === "high") filtered.sort((a,b) => b.amount - a.amount);
-      else if (sf === "low") filtered.sort((a,b) => a.amount - b.amount);
-      else filtered.sort((a,b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
-
       const fSum = filtered.reduce((s, e) => s + (e.type === "income" ? e.amount : -e.amount), 0);
       document.getElementById("entryCount").textContent = `${filtered.length} entries`;
       document.getElementById("filteredSum").textContent = `Net: ${fmt(fSum)}`;
-
-      const listEl = document.getElementById("entryList");
-      listEl.innerHTML = filtered.length ? filtered.map(e => `
-        <div class="entry-item">
-          <div class="entry-left">
-            <div class="entry-title">${e.note}</div>
-            <div class="entry-sub">${e.category} • ${e.mode} • ${e.date}</div>
-          </div>
-          <div class="entry-right">
-            <div class="entry-amt ${e.type === 'expense' ? 'val-red' : 'val-green'}">${e.type === 'expense' ? '-' : '+'}${fmt(e.amount)}</div>
-            <button class="del-btn" onclick="deleteEntry(${e.id})">×</button>
-          </div>
-        </div>
-      `).join("") : `<div class="empty">${state.lang === "hi" ? "Koi entry nahi mili." : "No entries found."}</div>`;
+      document.getElementById("entryList").innerHTML = filtered.length
+        ? filtered.map(entryCardHTML).join("")
+        : `<div class="empty">${state.lang === "en" ? "No matching entries." : "Koi entry nahi mili."}</div>`;
 
       renderReports();
     }
@@ -771,9 +898,9 @@
       const inc = monthEntries.filter(e => e.type === "income").reduce((s, e) => s + e.amount, 0);
       const exp = monthEntries.filter(e => e.type === "expense").reduce((s, e) => s + e.amount, 0);
       document.getElementById("summaryReport").innerHTML = `
-        <div class="rep-row"><span>${state.lang === "hi" ? "Kul Aamdani" : "Total Income"}</span><b class="val-green">${fmt(inc)}</b></div>
-        <div class="rep-row"><span>${state.lang === "hi" ? "Kul Kharcha" : "Total Expense"}</span><b class="val-red">${fmt(exp)}</b></div>
-        <div class="rep-row"><span>${state.lang === "hi" ? "Bachat (Balance)" : "Net Balance"}</span><b>${fmt(inc - exp)}</b></div>
+        <div class="rep-row"><span>${state.lang === "en" ? "Total Income" : "Kul Aamdani"}</span><b class="val-green">${fmt(inc)}</b></div>
+        <div class="rep-row"><span>${state.lang === "en" ? "Total Expense" : "Kul Kharcha"}</span><b class="val-red">${fmt(exp)}</b></div>
+        <div class="rep-row"><span>${state.lang === "en" ? "Net Profit / Balance" : "Bachat (Balance)"}</span><b>${fmt(inc - exp)}</b></div>
       `;
 
       const byCat = {}, byMode = {};
@@ -789,28 +916,38 @@
         : `<div class="empty">No data</div>`;
     }
 
-    function downloadCSV() {
-      const rows = [["Date","Type","Note","Category","Mode","Amount"]];
-      getMonthEntries().forEach(e => rows.push([e.date, e.type, `"${e.note}"`, e.category, e.mode, e.amount]));
-      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `KharchaBook-${state.user}-${MONTHS[state.viewDate.getMonth()]}.csv`;
-      a.click();
-    }
-
     function downloadPDF() {
-      switchTab("reports");
+      switchTab("profit");
       setTimeout(() => window.print(), 200);
     }
 
+    function getBackupPayload() {
+      return JSON.stringify({ user: state.user, budget: state.budget, entries: state.entries, avatar: state.avatar, exportedAt: new Date().toISOString() }, null, 2);
+    }
+
     function downloadBackup() {
-      const payload = { user: state.user, budget: state.budget, entries: state.entries, exportedAt: new Date().toISOString() };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const blob = new Blob([getBackupPayload()], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `KharchaBook-Backup-${state.user}.json`;
       a.click();
+    }
+
+    async function backupToGoogleDrive() {
+      const filename = `KharchaBook-Backup-${state.user}.json`;
+      const blob = new Blob([getBackupPayload()], { type: "application/json" });
+      const file = new File([blob], filename, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ title: filename, text: "KharchaBook Backup", files: [file] });
+          return;
+        } catch (err) {}
+      }
+      downloadBackup();
+      window.open("https://drive.google.com/drive/my-drive", "_blank");
+      alert(state.lang === "en"
+        ? "Backup file downloaded. Upload it to your Google Drive folder."
+        : "Backup file download ho gayi hai. Ab khule hue Google Drive mein isse upload kar dein.");
     }
 
     function restoreBackup(event) {
@@ -823,8 +960,9 @@
           if (Array.isArray(data.entries)) {
             state.entries = data.entries;
             if (data.budget) state.budget = Number(data.budget);
+            if (data.avatar) { state.avatar = data.avatar; localStorage.setItem(userKey("avatar"), state.avatar); renderAvatar(); }
             saveData(); render();
-            alert(state.lang === "hi" ? "Backup restore ho gaya!" : "Backup restored successfully!");
+            alert(state.lang === "en" ? "Backup restored successfully!" : "Backup restore ho gaya!");
           } else { alert("Invalid backup file!"); }
         } catch { alert("Invalid JSON file!"); }
       };
@@ -832,7 +970,7 @@
     }
 
     function clearAllData() {
-      if (confirm(state.lang === "hi" ? "Sabhi entries hamesha ke liye hatayein?" : "Delete all entries permanently?")) {
+      if (confirm(state.lang === "en" ? "Delete all entries permanently?" : "Sabhi entries hamesha ke liye hatayein?")) {
         state.entries = []; saveData(); render();
       }
     }
